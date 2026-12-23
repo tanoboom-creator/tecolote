@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tecolote</title>
+<meta name="description" content="Tecolote, el buscador que ve en la oscuridad.">
+<meta name="theme-color" content="#FFB81C">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Tecolote">
+<meta property="og:description" content="El buscador que ve en la oscuridad. Pregunta lo que quieras y te contesta en la misma página.">
+<meta property="og:url" content="https://tanoboom-creator.github.io/tecolote/">
+<meta property="og:image" content="https://tanoboom-creator.github.io/tecolote/portada.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23FFB81C'/%3E%3Cg fill='%23fff' stroke='%232B0F38' stroke-width='6'%3E%3Ccircle cx='19' cy='30' r='12'/%3E%3Ccircle cx='45' cy='30' r='12'/%3E%3C/g%3E%3Cg fill='%232B0F38'%3E%3Ccircle cx='21' cy='31' r='5'/%3E%3Ccircle cx='43' cy='31' r='5'/%3E%3Cpath d='M27 38h10l-5 13z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cempa:#FFB81C; --tinta:#2B0F38;
+  --portada:var(--cempa); --logo:var(--tinta); --sobre:var(--tinta);
+  --fondo:#fff; --texto:#2B0F38; --suave:#6A5674; --linea:#E6DEEA; --panel:#F7F2F9;
+  --enlace:#5A1A8F; --caja:#fff; --marca:var(--tinta); --marca-txt:#fff;
+  color-scheme:light;
+}
+:root[data-tema=noche]{
+  --portada:#230B2F; --logo:var(--cempa); --sobre:#F7EBFB;
+  --fondo:#1B0824; --texto:#F7EBFB; --suave:#BCA6C6; --linea:#43294F; --panel:#2B1238;
+  --enlace:#FFC94D; --caja:#34173F; --marca:var(--cempa); --marca-txt:#2B0F38;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--fondo);color:var(--texto);font:400 16px/1.5 Figtree,"Segoe UI",system-ui,sans-serif}
+body.en-portada{background:var(--portada);color:var(--sobre)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--enlace)}
+:focus-visible{outline:3px solid var(--enlace);outline-offset:3px}
+.en-portada :focus-visible{outline-color:var(--sobre)}
+
+/* Logotipo: las dos "o" son los ojos y la "l" es el pico */
+.logo{display:inline-flex;align-items:baseline;font-family:"Bagel Fat One","Arial Rounded MT Bold",Figtree,sans-serif;line-height:1;color:var(--logo);text-decoration:none;user-select:none}
+.ojo{position:relative;width:.72em;height:.72em;margin:0 .015em;border-radius:50%;border:.115em solid var(--logo);background:#fff;transform:translateY(.09em)}
+.ojo::before{content:"";position:absolute;z-index:-1;width:.36em;height:.4em;top:-.25em;background:var(--logo)}
+.ojo{z-index:0}
+.ojo.i::before{left:-.1em;clip-path:polygon(0 0,100% 38%,30% 100%)}
+.ojo.d::before{right:-.1em;clip-path:polygon(100% 0,0 38%,70% 100%)}
+.ojo::after{content:"";position:absolute;inset:0;border-radius:50%;background:#fff}
+.pupila{position:absolute;z-index:1;left:50%;top:50%;width:.27em;height:.27em;margin:-.135em;border-radius:50%;background:#2B0F38;transform:translate(var(--px,0),var(--py,0));transition:transform .12s ease-out}
+.pupila::after{content:"";position:absolute;width:32%;height:32%;right:14%;top:14%;border-radius:50%;background:#fff}
+.pico{width:.2em;height:.86em;margin:0 .03em;background:var(--logo);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);transform:translateY(.16em)}
+.parpadea .ojo{animation:parpadeo .3s ease-in-out}
+@keyframes parpadeo{50%{transform:translateY(.09em) scaleY(.08)}}
+
+/* Buscador */
+.buscador{position:relative;width:100%}
+.caja{display:flex;align-items:center;background:var(--caja);color:var(--texto);border:2px solid var(--marca);border-radius:18px;padding:5px}
+.caja:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--marca) 28%,transparent)}
+.caja input{flex:1;min-width:0;height:46px;border:0;background:none;padding:0 14px;font-size:18px;outline:0}
+.caja input::placeholder{color:var(--suave);opacity:1}
+.caja input::-webkit-search-cancel-button{display:none}
+.icono{flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:13px;background:none}
+.icono svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.icono:hover{background:color-mix(in srgb,currentColor 11%,transparent)}
+.icono.ir,.icono.ir:hover{background:var(--marca);color:var(--marca-txt)}
+.icono.oyendo{background:#D4245C;color:#fff}
+.sugerencias{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:var(--caja);color:var(--texto);border:2px solid var(--marca);border-radius:18px;text-align:left}
+.sugerencias li{padding:9px 13px;border-radius:12px;cursor:pointer;overflow-wrap:anywhere}
+.sugerencias li[aria-selected=true],.sugerencias li:hover{background:color-mix(in srgb,var(--texto) 11%,transparent)}
+
+/* Portada */
+#portada{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:14px 20px}
+.arriba{display:flex;justify-content:flex-end}
+.centro{align-self:center;justify-self:center;width:min(640px,100%);text-align:center;padding-bottom:7vh}
+.centro h1{margin:0;font-weight:400;font-size:clamp(62px,17vw,142px)}
+.lema{margin:18px 0 28px;font-size:19px;font-weight:500}
+.atajos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.boton{border:2px solid currentColor;background:none;border-radius:13px;padding:9px 16px;font-weight:700;color:inherit;text-decoration:none}
+.boton:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.pie{font-size:14px;text-align:center}
+
+/* Paisaje de la portada */
+#portada{position:relative;isolation:isolate}
+.paisaje{--cielo1:#FFB012;--cielo2:#FFE09A;--lejos:#EE8A3C;--nieve:#FFF4DC;--izta:#F2A046;--loma1:#C9475A;--loma2:#7F2360;--frente:#2B0F38;--luz:#FFD25E;
+  position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(var(--cielo1),var(--cielo2) 78%)}
+[data-tema=noche] .paisaje{--cielo1:#14051D;--cielo2:#5B2476;--lejos:#7A45A3;--nieve:#CDB5E2;--izta:#66358C;--loma1:#36124C;--loma2:#260B37;--frente:#100317;--luz:#FFC93C}
+.sol{position:absolute;left:50%;top:41%;width:min(760px,150vw);aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(closest-side,#FFD35C 0 52%,#FFC83F 52.4% 76%,#FFBF2B 76.4% 100%)}
+.luna{position:absolute;left:11%;top:9%;width:clamp(64px,10vw,130px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 36%,#E4D3A6 0 11%,transparent 12%),radial-gradient(circle at 64% 58%,#E4D3A6 0 15%,transparent 16%),radial-gradient(circle at 60% 24%,#E4D3A6 0 6%,transparent 7%),#FFF1CC;box-shadow:0 0 0 18px #fff1cc14,0 0 0 44px #fff1cc0d}
+.sol,.luna,.estrellas{transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.3,1)}
+[data-tema=noche] .sol{opacity:0;transform:translateY(45%);transition:opacity .2s,transform .6s}
+:root:not([data-tema=noche]) .luna{opacity:0;transform:translateY(90%)}
+:root:not([data-tema=noche]) .estrellas{opacity:0}
+.estrellas{position:absolute;inset:0}
+.estrellas i{position:absolute;border-radius:50%;background:#FFF1CC;animation:titila 4s ease-in-out infinite}
+@keyframes titila{50%{opacity:.2}}
+.tierra{position:absolute;bottom:-1px;left:50%;width:max(100%,800px);translate:-50% 0;overflow:visible}
+.tierra g[data-p]{transform:translateX(calc(var(--mx,0)*var(--p)*1px));transition:transform .5s ease-out}
+.tierra [class]{transition:fill .8s}
+.lejos{fill:var(--lejos)}.nieve{fill:var(--nieve)}.izta{fill:var(--izta)}.loma1{fill:var(--loma1)}.loma2{fill:var(--loma2)}.frente{fill:var(--frente)}.luz{fill:var(--luz)}
+.trazo{fill:none;stroke:var(--frente);stroke-linecap:round;stroke-linejoin:round;transition:stroke .8s}
+.humo circle{fill:var(--nieve);opacity:0;animation:humo 9s linear infinite}
+.humo circle:nth-child(2){animation-delay:-3s}.humo circle:nth-child(3){animation-delay:-6s}
+@keyframes humo{0%{opacity:0;transform:none}20%{opacity:.6}100%{opacity:0;transform:translate(110px,-95px)}}
+.guino{transform-box:fill-box;transform-origin:center;animation:guino 5s infinite}
+@keyframes guino{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.particulas{position:absolute;inset:0;width:100%;height:100%}
+.atajos .boton{background:var(--caja);color:var(--texto);border-color:var(--marca)}
+.atajos .boton:hover{background:var(--marca);color:var(--marca-txt)}
+.pie{color:#F7EBFB}
+.pie button{border:0;background:none;text-decoration:underline;padding:0}
+@media(max-width:640px){.tierra{left:auto;right:0;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.paisaje *{animation:none!important;transition:none!important}}
+
+/* Respuesta directa */
+.respuesta{margin-bottom:30px;padding-bottom:22px;border-bottom:2px solid var(--linea)}
+.respuesta .quien{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-weight:700}
+.respuesta .quien svg{width:30px;height:30px;flex:none}
+.respuesta .texto{font-size:18px;line-height:1.6;overflow-wrap:anywhere}
+.respuesta .texto p,.respuesta .texto ul{margin:0 0 10px}
+.respuesta .texto.cerrada{max-height:260px;overflow:hidden;mask-image:linear-gradient(#000 70%,transparent)}
+.respuesta mark{background:var(--cempa);color:#2B0F38;border-radius:6px;padding:1px 6px;font-weight:700}
+.respuesta table{border-collapse:collapse;margin:0 0 12px;width:100%;font-size:16px}
+.respuesta th,.respuesta td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--linea)}
+.titular{margin:0 0 4px;color:var(--suave)}
+.dato{margin:0 0 14px;font-size:clamp(27px,5vw,38px);line-height:1.18;font-weight:700;overflow-wrap:anywhere}
+.respuesta h3{margin:20px 0 10px;font-size:20px}
+.respuesta .datos th{width:34%;font-weight:500;color:var(--suave)}
+.sucesos{list-style:none;margin:0 0 16px;padding:0 0 0 22px;border-left:3px solid var(--marca)}
+.sucesos li{position:relative;margin-bottom:16px;font-size:16px;line-height:1.5}
+.sucesos li::before{content:"";position:absolute;left:-30px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--cempa);border:2px solid var(--fondo)}
+.sucesos b{display:block}
+.fuentes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fuentes a{display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;background:var(--panel);color:var(--texto);font-size:14px;text-decoration:none}
+.fuentes a:hover{text-decoration:underline}
+.nota{font-size:13px;color:var(--suave);margin:10px 0 0}
+.favi{width:18px;height:18px;border-radius:4px;flex:none;object-fit:contain}
+.res .url{display:flex;align-items:center;gap:8px}
+.letra{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cempa);color:#2B0F38;font-size:13px;font-weight:700}
+.subtitulo{font-size:21px;margin:0 0 18px;padding-top:22px;border-top:2px solid var(--linea)}
+.estado.aparte{margin:0 0 22px}
+.res .faltan{font-size:14px;color:var(--suave);margin-top:4px}
+.dato.chico{font-size:24px;margin-bottom:6px}
+.conFoto{display:grid;grid-template-columns:minmax(0,1fr) 150px;column-gap:20px}
+.conFoto>*{grid-column:1}.conFoto>img{grid-column:2;grid-row:1/span 3;width:150px;height:100px;object-fit:cover;border-radius:12px;background:var(--panel)}
+.espera{height:18px;border-radius:8px;margin-bottom:12px;background:var(--linea);animation:titila 1.4s infinite}
+.tira{display:flex;gap:10px;overflow-x:auto;margin-bottom:28px;padding-bottom:6px}
+.tira a{flex:none}.tira img{display:block;height:130px;max-width:230px;object-fit:cover;border-radius:12px;background:var(--panel)}
+.preguntas{margin:0 0 30px}.preguntas>h2{font-size:21px;margin:0 0 6px}
+.preguntas details{border-bottom:1px solid var(--linea)}
+.preguntas summary{padding:13px 0;cursor:pointer;font-weight:500}
+.preguntas details>div{padding:0 0 14px}
+.aviso{background:var(--panel);border-radius:14px;padding:14px 18px;margin-bottom:26px}
+.aviso p{margin:0 0 10px}
+dialog{border:2px solid var(--marca);border-radius:18px;background:var(--fondo);color:var(--texto);max-width:460px;width:calc(100% - 32px);padding:22px}
+dialog::backdrop{background:#14051dA6}
+dialog h2{margin:0 0 8px}dialog input{width:100%;height:46px;margin:6px 0 16px;padding:0 12px;border:2px solid var(--marca);border-radius:12px;background:var(--caja)}
+dialog .fila2{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Modo IA */
+main.ia{display:flex;flex-direction:column;max-width:960px;min-height:calc(100vh - 135px);min-height:calc(100dvh - 135px);padding-bottom:0}
+.charla{flex:1}
+.charla .yo{width:fit-content;max-width:85%;margin:0 0 20px auto;padding:10px 18px;border-radius:20px 20px 5px 20px;background:var(--cempa);color:#2B0F38;font-size:18px;font-weight:500;overflow-wrap:anywhere}
+.charla .turno{scroll-margin-top:16px}
+.saludo{padding:7vh 0 24px;text-align:center}.saludo svg{width:84px;height:84px}
+.saludo h2{font-size:30px;line-height:1.2;margin:14px 0 6px}.saludo p{margin:0 0 20px;color:var(--suave)}
+.saludo .fuentes{justify-content:center}
+.sigue{position:sticky;bottom:0;padding:12px 0 18px;background:linear-gradient(transparent,var(--fondo) 22%)}
+.pestanas{overflow-x:auto;scrollbar-width:none}.pestanas a{white-space:nowrap}
+
+/* Resultados */
+.cabeza{background:var(--portada);color:var(--sobre);padding:14px 24px 0}
+.fila{display:grid;grid-template-columns:auto minmax(0,680px) 1fr;gap:26px;align-items:center}
+.fila .logo{font-size:38px}
+.fila .icono.tema{justify-self:end}
+.pestanas{display:flex;gap:4px;margin:10px 0 0 198px}
+.pestanas a{padding:9px 14px 11px;font-weight:700;color:inherit;text-decoration:none;border-bottom:4px solid transparent}
+.pestanas a[aria-current]{border-color:currentColor}
+main{max-width:1230px;padding:26px 24px 60px 222px;display:grid;grid-template-columns:minmax(0,680px) minmax(0,300px);gap:26px 48px}
+main.imagenes{max-width:none;padding-left:24px;display:block}
+.estado{margin:0;color:var(--suave)}
+.res{margin-bottom:28px;overflow-wrap:anywhere}
+.res .url{font-size:14px;color:var(--suave)}
+.res h2{margin:1px 0 3px;font-size:21px;line-height:1.3;font-weight:500}
+.res h2 a{text-decoration:none}.res h2 a:hover{text-decoration:underline}
+.res p{margin:0;max-width:65ch}
+.res.oficial{border:2px solid var(--marca);border-radius:16px;padding:14px 18px}
+.rapida{background:var(--cempa);color:#2B0F38;border-radius:18px;padding:18px 22px;margin-bottom:28px}
+.rapida .grande{font-size:clamp(32px,6vw,46px);line-height:1.15;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.rapida p{margin:2px 0}.rapida a{color:inherit}
+.dias{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
+.dias b{display:block}
+.fuente{font-size:13px}
+.ficha{align-self:start;background:var(--panel);border-radius:18px;overflow:hidden}
+.ficha img{display:block;width:100%;max-height:300px;object-fit:contain;background:#fff}
+.ficha div{padding:16px 18px 20px}
+.ficha h2{margin:0;font-size:25px;line-height:1.2}
+.ficha p{margin:8px 0 0}.ficha .desc{color:var(--suave);margin-top:3px}
+.galeria{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 24px}
+.galeria a{flex:1 1 auto;max-width:460px;color:var(--texto);text-decoration:none;font-size:13px}
+.galeria img{display:block;width:100%;height:190px;object-fit:cover;border-radius:12px;background:var(--panel)}
+.galeria span{display:block;width:0;min-width:100%;padding:5px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.galeria .autor{padding:1px 2px 5px;white-space:normal;overflow-wrap:anywhere;font-size:12px;opacity:.8}
+#lista>.boton,main>.boton{margin-bottom:26px}
+
+@media(max-width:1000px){
+  .pestanas{margin-left:0}
+  main{padding-left:24px;grid-template-columns:minmax(0,680px)}
+  .ficha{margin-bottom:28px}.ficha p:nth-of-type(2){display:none}.ficha img{max-height:210px}
+}
+@media(max-width:640px){
+  .cabeza{padding:12px 16px 0}
+  .fila{grid-template-columns:1fr auto;gap:10px}
+  .fila .buscador{grid-column:1/-1;grid-row:2}
+  main,main.imagenes{padding:20px 16px 50px}
+  .conFoto{grid-template-columns:minmax(0,1fr) 96px;column-gap:14px}.conFoto>img{width:96px;height:76px}
+  .galeria a{flex-basis:44%}.galeria img{height:140px}
+}
+@media(prefers-reduced-motion:reduce){.pupila{transition:none}.parpadea .ojo{animation:none}}
+</style>
+</head>
+<body class="en-portada">
+
+<div id="portada">
+  <div class="paisaje" aria-hidden="true">
+    <div class="estrellas"></div><div class="sol"></div><div class="luna"></div>
+    <svg class="tierra" viewBox="0 0 1600 520">
+      <g data-p="4" style="--p:4">
+        <path class="izta" d="M-60 540V300L90 250 170 205 230 225 300 190 380 180 440 215 520 200 600 265 720 330 950 370V540Z"/>
+        <g class="humo"><circle cx="1296" cy="52" r="17"/><circle cx="1296" cy="52" r="23"/><circle cx="1296" cy="52" r="20"/></g>
+        <path class="lejos" d="M780 375Q1080 300 1235 85L1262 62 1300 70 1330 60 1352 82Q1470 280 1660 330V540H780Z"/>
+        <path class="nieve" d="M1235 85 1262 62 1300 70 1330 60 1352 82Q1385 136 1420 180L1390 170 1372 200 1340 150 1318 195 1290 140 1262 190 1240 150 1205 178 1182 158Q1212 120 1235 85Z"/>
+      </g>
+      <g data-p="9" style="--p:9"><path class="loma1" d="M-60 385C200 320 380 400 600 370S1000 330 1200 385 1500 350 1660 362V540H-60Z"/></g>
+      <g data-p="15" style="--p:15">
+        <path class="loma2" d="M-60 432C250 380 420 440 700 425S1150 380 1350 420 1550 430 1660 410V540H-60Z"/>
+        <path class="loma2" d="M1040 420V345H1046V322Q1059 300 1072 322V345H1078V362H1120V345H1126V322Q1139 300 1152 322V345H1158V420ZM1057 309V288H1052V283H1057V277H1061V283H1066V288H1061V309ZM1137 309V288H1132V283H1137V277H1141V283H1146V288H1141V309ZM960 425V382H1002V425ZM1006 425V392H1036V425ZM1176 425V378H1222V425ZM1228 428V395H1266V428Z"/>
+        <path class="luz" d="M1054 345V332Q1059 324 1064 332V345ZM1134 345V332Q1139 324 1144 332V345ZM1088 412V390Q1099 376 1110 390V412ZM971 394H981V405H971ZM1016 402H1025V411H1016ZM1187 391H1196V402H1187ZM1204 391H1213V402H1204ZM1242 405H1251V414H1242Z"/>
+      </g>
+      <g data-p="26" style="--p:26">
+        <path class="frente" d="M-60 482C300 450 600 490 900 475S1400 455 1660 478V560H-60Z"/>
+        <path class="trazo" stroke-width="30" d="M215 500V290M215 420H160Q148 420 148 405V350M215 390H270Q284 390 284 374V325"/>
+        <path class="trazo" stroke-width="18" d="M330 495V405M330 460H306V432M330 448H354V422"/>
+        <path class="frente" d="M187 280Q183 226 191 200L204 212H226L239 200Q247 226 243 280Q215 296 187 280Z"/>
+        <g class="guino"><circle class="luz" cx="204" cy="228" r="10"/><circle class="luz" cx="226" cy="228" r="10"/><circle class="frente" cx="205" cy="228" r="4.5"/><circle class="frente" cx="225" cy="228" r="4.5"/></g>
+        <path class="luz" d="M211 236H219L215 246Z"/>
+        <g class="frente"><ellipse cx="1465" cy="440" rx="27" ry="42"/><ellipse cx="1432" cy="388" rx="21" ry="33" transform="rotate(-28 1432 388)"/><ellipse cx="1490" cy="376" rx="22" ry="35" transform="rotate(20 1490 376)"/><ellipse cx="1520" cy="425" rx="19" ry="31" transform="rotate(48 1520 425)"/><ellipse cx="1420" cy="338" rx="15" ry="24"/><ellipse cx="1514" cy="322" rx="16" ry="25" transform="rotate(24 1514 322)"/></g>
+        <g fill="#E3315F"><circle cx="1420" cy="312" r="6"/><circle cx="1527" cy="299" r="6"/><circle cx="1498" cy="341" r="5"/><circle cx="1541" cy="404" r="6"/></g>
+        <path class="frente" d="M1310 485Q1262 455 1232 412Q1278 436 1302 462Q1280 420 1276 376Q1304 420 1314 460Q1316 400 1330 358Q1344 400 1344 460Q1356 420 1384 380Q1378 425 1356 462Q1384 436 1424 416Q1396 458 1350 485Z"/>
+        <path class="frente" d="M640 490Q612 470 594 444Q622 458 636 474Q626 448 628 422Q646 448 650 472Q662 446 682 426Q678 452 664 474Q682 460 706 450Q690 474 664 490Z"/>
+      </g>
+    </svg>
+    <canvas class="particulas"></canvas>
+  </div>
+  <div class="arriba"><button class="icono tema" type="button"></button></div>
+  <div class="centro">
+    <h1><span class="logo" role="img" aria-label="Tecolote"></span></h1>
+    <p class="lema">El buscador que ve en la oscuridad</p>
+    <div class="buscador"></div>
+    <div class="atajos">
+      <button class="boton" id="modo-ia" type="button">Modo IA</button>
+      <button class="boton" id="sorpresa" type="button">Sorpréndeme</button>
+      <a class="boton" href="#q=clima%20en%20Ciudad%20de%20M%C3%A9xico">Clima</a>
+      <a class="boton" href="#q=100%20d%C3%B3lares%20a%20pesos">Dólar a peso</a>
+    </div>
+  </div>
+  <div class="pie"><button type="button" class="abre-clave">Ajustes y privacidad</button></div>
+</div>
+
+<div id="resultados" hidden>
+  <header class="cabeza">
+    <div class="fila">
+      <a class="logo" href="#" aria-label="Tecolote, ir al inicio"></a>
+      <div class="buscador"></div>
+      <button class="icono tema" type="button"></button>
+    </div>
+    <nav class="pestanas" aria-label="Tipo de resultados"><a data-t="ia">Modo IA</a><a data-t="todo">Todo</a><a data-t="img">Imágenes</a><a data-t="news">Noticias</a></nav>
+  </header>
+  <main id="lugar"></main>
+</div>
+
+<dialog id="ajustes" aria-labelledby="tit-aj">
+  <form method="dialog">
+    <h2 id="tit-aj">Ajustes y privacidad</h2>
+    <p>Tecolote ya busca gratis y sin clave. Si pones una clave gratis de <a href="https://app.tavily.com" target="_blank" rel="noopener noreferrer">Tavily</a>, escribe las respuestas con IA y junta más páginas (1,000 búsquedas al mes).</p>
+    <label for="clave">Tu clave de Tavily (opcional)</label>
+    <input id="clave" type="password" autocomplete="off" placeholder="tvly-…">
+    <p class="nota">Tecolote no junta ni guarda tus búsquedas; solo recuerda los resultados mientras la pestaña está abierta. Para contestarte, lo que buscas se manda a los servicios que dan los resultados: Wikipedia, Wikidata, Mwmbl, Openverse, Open-Meteo, el lector de Jina y, en Noticias, Global Voices, la NASA y Lado B. La clave se guarda solo en este navegador y se manda únicamente a Tavily.</p>
+    <p class="nota">Créditos: textos de Wikipedia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>), datos de Wikidata (CC0) y clima de Open-Meteo (CC BY 4.0). Cada foto lleva el nombre de su autor y su licencia.</p><br>
+    <div class="fila2"><button class="boton" value="guardar">Guardar</button><button class="boton" value="">Cancelar</button></div>
+  </form>
+</dialog>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* Todo lo que llega de internet entra como texto, nunca como HTML */
+function el(tag,props={},...hijos){
+  const n=document.createElement(tag);
+  for(const k in props) k in n&&k!=="role"&&k!=="style"?n[k]=props[k]:n.setAttribute(k,props[k]);
+  n.append(...hijos.filter(h=>h!=null&&h!==false)); return n;
+}
+const urlSegura=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:null}catch{return null}};
+const liga=(u,texto,clase="")=>el("a",{href:urlSegura(u)||"#",rel:"noopener noreferrer",className:clase},texto);
+const plano=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const corta=(s,n)=>s.length<=n?s:s.slice(0,n).replace(/\s+\S*$/,"")+"…";
+const num=(n,d=2)=>n.toLocaleString("es-MX",{maximumFractionDigits:d});
+async function json(u,params){
+  const url=new URL(u); for(const k in params) url.searchParams.set(k,params[k]);
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),12000);
+  try{const r=await fetch(url,{signal:c.signal}); if(!r.ok) throw new Error(r.status); return await r.json()}
+  finally{clearTimeout(t)}
+}
+const wiki=p=>json("https://es.wikipedia.org/w/api.php",{format:"json",formatversion:2,origin:"*",...p});
+
+/* ---------- Logotipo y tema ---------- */
+$$(".logo").forEach(l=>l.innerHTML='<span>Tec</span><span class="ojo i"><i class="pupila"></i></span><span class="pico"></span><span class="ojo d"><i class="pupila"></i></span><span>te</span>');
+function mirar(x,y){
+  $$(".ojo").forEach(o=>{
+    const r=o.getBoundingClientRect(); if(!r.width) return;
+    const dx=x-r.left-r.width/2, dy=y-r.top-r.height/2, d=Math.hypot(dx,dy)||1, m=Math.min(1,d/90)*r.width*.15;
+    o.firstChild.style.setProperty("--px",dx/d*m+"px"); o.firstChild.style.setProperty("--py",dy/d*m+"px");
+  });
+}
+addEventListener("pointermove",e=>mirar(e.clientX,e.clientY),{passive:true});
+function parpadear(){document.body.classList.remove("parpadea");void document.body.offsetWidth;document.body.classList.add("parpadea")}
+setInterval(()=>{if(!document.hidden)parpadear()},6500);
+
+const SOL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>';
+const LUNA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
+function tema(t){
+  document.documentElement.dataset.tema=t;
+  $$(".tema").forEach(b=>{b.innerHTML=t==="noche"?SOL:LUNA;b.setAttribute("aria-label",t==="noche"?"Cambiar a modo día":"Cambiar a modo noche")});
+  $("meta[name=theme-color]").content=t==="noche"?"#230B2F":"#FFB81C";
+}
+let guardado=null; try{guardado=localStorage.getItem("tecolote-tema")}catch{}
+tema(guardado||(matchMedia("(prefers-color-scheme:dark)").matches?"noche":"dia"));
+$$(".tema").forEach(b=>b.onclick=()=>{const t=document.documentElement.dataset.tema==="noche"?"dia":"noche";tema(t);try{localStorage.setItem("tecolote-tema",t)}catch{}});
+
+/* ---------- Paisaje: estrellas, movimiento y partículas ---------- */
+(()=>{
+  const P=$(".paisaje"),cv=$("canvas",P),cx=cv.getContext("2d"),quieto=matchMedia("(prefers-reduced-motion:reduce)"),az=(a,b)=>a+Math.random()*(b-a);
+  $(".estrellas").append(...Array.from({length:110},()=>{const t=az(1,3.4);return el("i",{style:`left:${az(0,100)}%;top:${az(0,68)}%;width:${t}px;height:${t}px;animation-delay:${-az(0,4)}s`})}));
+  addEventListener("pointermove",e=>{if(!quieto.matches&&e.pointerType==="mouse")P.style.setProperty("--mx",(.5-e.clientX/innerWidth).toFixed(3))},{passive:true});
+  /* De día caen pétalos de cempasúchil; de noche vuelan luciérnagas */
+  const ps=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),f:az(0,6.3),v:az(.6,1.4),t:az(4,8)}));
+  let antes=0;
+  function cuadro(ms){
+    requestAnimationFrame(cuadro);
+    if(document.hidden||$("#portada").hidden||quieto.matches){cx.clearRect(0,0,cv.width,cv.height);return}
+    if(ms-antes<30) return;
+    const dt=Math.min(.1,(ms-antes)/1000),s=ms/1000,W=P.clientWidth,H=P.clientHeight,k=Math.min(2,devicePixelRatio||1); antes=ms;
+    if(cv.width!==Math.round(W*k)||cv.height!==Math.round(H*k)){cv.width=Math.round(W*k);cv.height=Math.round(H*k)}
+    cx.setTransform(k,0,0,k,0,0); cx.clearRect(0,0,W,H);
+    const noche=document.documentElement.dataset.tema==="noche",n=W<640?18:34;
+    for(const p of ps.slice(0,n)){
+      if(noche){
+        const x=(p.x+Math.sin(s*.13*p.v+p.f)*.05)*W,y=H*(.62+p.y*.34)+Math.sin(s*.5*p.v+p.f*2)*22,b=Math.max(0,Math.sin(s*1.3*p.v+p.f));
+        cx.fillStyle="#FFD84D";
+        cx.globalAlpha=b*.16;cx.beginPath();cx.arc(x,y,p.t*1.7,0,7);cx.fill();
+        cx.globalAlpha=b;cx.beginPath();cx.arc(x,y,p.t*.36,0,7);cx.fill();
+      }else{
+        p.y+=dt*.035*p.v; if(p.y>1.05){p.y=-.05;p.x=Math.random()}
+        cx.save();cx.translate(p.x*W+Math.sin(s*.7*p.v+p.f)*34,p.y*H);cx.rotate(s*.6*p.v+p.f);cx.scale(1,.35+.65*Math.abs(Math.sin(s*p.v+p.f)));
+        cx.globalAlpha=.9;cx.fillStyle=p.f>3?"#F0641E":"#F98A12";cx.beginPath();cx.ellipse(0,0,p.t,p.t*.62,0,0,7);cx.fill();cx.restore();
+      }
+    }
+    cx.globalAlpha=1;
+  }
+  requestAnimationFrame(cuadro);
+})();
+
+/* ---------- Caja de búsqueda con sugerencias y voz ---------- */
+const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
+$$(".buscador").forEach((zona,i)=>{
+  zona.innerHTML=`<form class="caja" role="search">
+    <input type="search" aria-label="Buscar" placeholder="¿Qué andas buscando?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="250" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sug${i}">
+    <button class="icono voz" type="button" aria-label="Buscar por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="icono ir" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+  </form><ul class="sugerencias" id="sug${i}" role="listbox" hidden></ul>`;
+  const f=$("form",zona),inp=$("input",zona),ul=$("ul",zona),voz=$(".voz",zona);
+  let sel=-1,espera,turno=0,escrito="";
+  const cerrar=()=>{turno++;clearTimeout(espera);ul.hidden=true;sel=-1;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant")};
+  const ir=q=>{q=q.trim();cerrar();if(!q){inp.focus();return}inp.value=q;inp.blur();parpadear();navegar(q,i?actual.t:"todo")};
+  f.onsubmit=e=>{e.preventDefault();ir(inp.value)};
+  inp.oninput=()=>{
+    const r=inp.getBoundingClientRect(); mirar(Math.min(r.right,r.left+14+inp.value.length*9),r.top+20);
+    cerrar(); const q=escrito=inp.value; if(q.trim().length<2) return;
+    const mio=turno;
+    espera=setTimeout(async()=>{
+      try{
+        const d=await wiki({action:"opensearch",search:q,limit:7});
+        if(mio!==turno||document.activeElement!==inp||!d[1].length) return;
+        ul.replaceChildren(...d[1].map((s,k)=>{
+          const li=el("li",{id:`sug${i}-${k}`,role:"option","aria-selected":"false"},s);
+          li.onpointerdown=e=>e.preventDefault(); li.onclick=()=>ir(s); return li;
+        }));
+        ul.hidden=false; inp.setAttribute("aria-expanded","true");
+      }catch{}
+    },160);
+  };
+  inp.onkeydown=e=>{
+    if(e.key==="Escape") return cerrar();
+    if(ul.hidden||(e.key!=="ArrowDown"&&e.key!=="ArrowUp")) return;
+    e.preventDefault(); const n=ul.children.length;
+    sel=e.key==="ArrowDown"?(sel+1>=n?-1:sel+1):(sel<0?n-1:sel-1);
+    [...ul.children].forEach((li,k)=>li.setAttribute("aria-selected",String(k===sel)));
+    inp.value=sel<0?escrito:ul.children[sel].textContent;
+    sel<0?inp.removeAttribute("aria-activedescendant"):inp.setAttribute("aria-activedescendant",ul.children[sel].id);
+  };
+  inp.onblur=cerrar;
+  if(!Voz) voz.hidden=true;
+  else{
+    let rec=null;
+    voz.onclick=()=>{
+      if(rec){rec.stop();return}
+      rec=new Voz(); rec.lang="es-MX"; voz.classList.add("oyendo"); inp.placeholder="Te escucho…";
+      const fin=m=>{rec=null;voz.classList.remove("oyendo");inp.placeholder=m||"¿Qué andas buscando?"};
+      let aviso;
+      rec.onresult=e=>ir(e.results[0][0].transcript.replace(/\.$/,""));
+      rec.onerror=e=>{aviso=e.error==="not-allowed"?"Activa el permiso del micrófono":"No te escuché bien"};
+      rec.onend=()=>fin(aviso);
+      try{rec.start()}catch{fin("No se pudo usar el micrófono")}
+    };
+  }
+});
+
+/* ---------- Respuestas rápidas ---------- */
+function calcular(q){
+  let s=plano(q).replace(/^(cuanto es|calcula|calcular)\s+/,"").replace(/[=?¿]/g,"").replace(/raiz(?: cuadrada)? de/g,"r")
+    .replace(/(\d)\s*%\s*de\s+/g,"$1%*").replace(/\bpor\b/g,"*").replace(/\bentre\b/g,"/").replace(/\bmas\b/g,"+").replace(/\bmenos\b/g,"-")
+    .replace(/[x×]/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/\s+/g,"").replace(/(\d),(?=\d{3}(?!\d))/g,"$1");
+  if(!/^[\d.+\-*/^%()r]+$/.test(s)||!/\d/.test(s)||!/[+*/^%r]|\d-/.test(s)||/^\d+([-/]\d+){2,}$/.test(s)) return null;
+  let p=0; const falla=()=>{throw 0};
+  const suma=()=>{let a=prod();while(s[p]==="+"||s[p]==="-")a=s[p++]==="+"?a+prod():a-prod();return a};
+  const prod=()=>{let a=signo();while(s[p]==="*"||s[p]==="/")a=s[p++]==="*"?a*signo():a/signo();return a};
+  const signo=()=>s[p]==="-"?(p++,-signo()):s[p]==="r"?(p++,Math.sqrt(signo())):pot();
+  const pot=()=>{let a=base();while(s[p]==="%"){p++;a/=100}return s[p]==="^"?(p++,a**signo()):a};
+  const base=()=>{
+    if(s[p]==="("){p++;const a=suma();if(s[p++]!==")")falla();return a}
+    const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(p)); if(!m)falla(); p+=m[0].length; return +m[0];
+  };
+  try{const v=suma(); if(p<s.length) return null; return Number.isFinite(v)?+v.toPrecision(13):NaN}catch{return null}
+}
+const MONEDAS=[["USD","dolares","dolar","usd"],["MXN","pesos mexicanos","peso mexicano","pesos","peso","mxn"],["EUR","euros","euro","eur"],["GBP","libras","libra","gbp"],["JPY","yenes","yen","jpy"],["CAD","dolares canadienses","dolar canadiense","cad"],["COP","pesos colombianos","peso colombiano","cop"],["ARS","pesos argentinos","peso argentino","ars"],["CLP","pesos chilenos","peso chileno","clp"],["PEN","soles","sol","pen"],["BRL","reales","real","brl"],["CNY","yuanes","yuan","cny"],["GTQ","quetzales","quetzal","gtq"]];
+const moneda=t=>(MONEDAS.find(m=>m.slice(1).includes(t))||[])[0];
+const CIELO=c=>c===0?"Despejado":c<3?"Algo nublado":c===3?"Nublado":c<50?"Neblina":c<60?"Llovizna":c<70?"Lluvia":c<80?"Nieve":c<83?"Chubascos":c<90?"Nevadas":"Tormenta";
+const lugarDe=async t=>(await json("https://geocoding-api.open-meteo.com/v1/search",{name:t,count:1,language:"es"})).results?.[0];
+const nombreLugar=l=>[...new Set([l.name,l.admin1,l.country].filter(Boolean))].join(", ");
+const tarjeta=(arriba,grande,...mas)=>el("section",{className:"rapida"},el("p",{},arriba),el("div",{className:"grande"},grande),...mas);
+const fuente=(u,t)=>el("p",{className:"fuente"},"Datos: ",liga(u,t));
+
+async function rapida(q){
+  const v=calcular(q); if(v!==null) return tarjeta(q+" =",Number.isNaN(v)?"No tiene resultado":num(v,10));
+  const s=plano(q).replace(/[¿?]/g,"").replace(/\s+/g," ").trim(); let m;
+  if(m=/^(?:cuanto (?:es|son|vale|valen) )?(\d[\d,.]*|un|una)? ?([a-z ]+?) (?:a|en) ([a-z ]+)$/.exec(s)){
+    const a=moneda(m[2]),b=moneda(m[3]);
+    if(a&&b){
+      const n=m[1]&&/\d/.test(m[1])?+m[1].replace(/,/g,""):1; if(!Number.isFinite(n)) return null;
+      const d=await json("https://open.er-api.com/v6/latest/"+a), r=d.rates[b];
+      return tarjeta(`${num(n)} ${a} =`,`${num(n*r,n*r<1?6:2)} ${b}`,el("p",{},`1 ${a} = ${num(r,6)} ${b}. Actualizado el ${new Date(d.time_last_update_unix*1000).toLocaleDateString("es-MX",{day:"numeric",month:"long"})}.`),fuente("https://www.exchangerate-api.com","Exchange Rate API"));
+    }
+  }
+  if(m=/^(?:que |cual es (?:la |el )?)?hora(?: es| actual)? (?:en|de) (.+)$/.exec(s)){
+    const l=await lugarDe(m[1]); if(!l?.timezone) return null;
+    const f=o=>new Date().toLocaleString("es-MX",{timeZone:l.timezone,...o});
+    return tarjeta("Hora en "+nombreLugar(l),f({hour:"numeric",minute:"2-digit"}),el("p",{},f({weekday:"long",day:"numeric",month:"long"})));
+  }
+  if(m=/^(?:el )?(?:(?:clima|temperatura)(?: en| de)?|tiempo en) (.+)$/.exec(s)){
+    const l=await lugarDe(m[1]); if(!l) return null;
+    const d=await json("https://api.open-meteo.com/v1/forecast",{latitude:l.latitude,longitude:l.longitude,current:"temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code",daily:"weather_code,temperature_2m_max,temperature_2m_min",timezone:"auto",forecast_days:4});
+    const c=d.current;
+    return tarjeta("Clima en "+nombreLugar(l),`${Math.round(c.temperature_2m)} °C`,
+      el("p",{},`${CIELO(c.weather_code)}. Se siente como ${Math.round(c.apparent_temperature)} °C, humedad ${c.relative_humidity_2m}%, viento ${Math.round(c.wind_speed_10m)} km/h.`),
+      el("div",{className:"dias"},...d.daily.time.map((t,i)=>el("div",{},el("b",{},i?new Date(t+"T12:00").toLocaleDateString("es-MX",{weekday:"long"}):"hoy"),`${Math.round(d.daily.temperature_2m_max[i])}° / ${Math.round(d.daily.temperature_2m_min[i])}°`,el("br"),CIELO(d.daily.weather_code[i])))),
+      fuente("https://open-meteo.com","Open-Meteo"));
+  }
+  return null;
+}
+
+/* ---------- Resultados ---------- */
+let actual={q:"",t:"todo"},vuelta=0;
+const direccion=(q,t)=>"#q="+encodeURIComponent(q)+(t==="todo"?"":"&t="+t);
+function navegar(q,t){const h=direccion(q,t);location.hash===h?pintar():location.hash=h}
+const fila=(url,texto,titulo,desc,clase="",icono=null)=>el("article",{className:"res "+clase},el("div",{className:"url"},favi(icono,/wikipedia\.org$/.test(dominio(url))?"W":dominio(url)),texto),el("h2",{},liga(url,titulo)),desc&&el("p",{},desc));
+/* ---------- Búsqueda en toda la web ----------
+   Con clave: Tavily (respuestas escritas con IA). Sin clave: Mwmbl, un buscador libre,
+   más un lector que abre la página encontrada para sacar el dato. */
+let clave=""; try{clave=localStorage.getItem("tecolote-clave")||""}catch{}
+const memoria=new Map();
+function guarda(mapa,k,hacer){if(!mapa.has(k)){const p=hacer();mapa.set(k,p);p.catch(()=>mapa.delete(k))}return mapa.get(k)}
+function favi(u,h=""){
+  const letra=()=>el("span",{className:"favi letra","aria-hidden":"true"},(h[0]||"·").toUpperCase());
+  u=u&&urlSegura(u); if(!u) return h?letra():null;
+  const i=el("img",{src:u,alt:"",className:"favi"}); i.onerror=()=>h?i.replaceWith(letra()):i.remove(); return i;
+}
+async function tavily(q,tipo){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+  try{
+    const r=await fetch("https://api.tavily.com/search",{method:"POST",signal:c.signal,
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+clave},
+      body:JSON.stringify({query:q,topic:tipo,search_depth:"basic",max_results:tipo==="news"?15:12,include_answer:tipo==="news"?false:"advanced",include_images:tipo!=="news",include_image_descriptions:tipo!=="news",include_favicon:true,include_published_date:true,language:"es",safe_search:true,...(tipo==="general"?{country:"mexico"}:{})})});
+    if(!r.ok) throw new Error(r.status);
+    const d=await r.json(); d.results=(d.results||[]).filter(x=>urlSegura(x.url)); return d;
+  }finally{clearTimeout(t)}
+}
+/* "simple" es la pregunta tal cual, sin el contexto que se le agrega para la IA */
+function web(q,tipo="general",previa=null,simple=q){
+  const gratis=()=>libre(simple,previa);
+  return guarda(memoria,[tipo,plano(q),previa?JSON.stringify(previa):"",clave?1:0].join("|"),async()=>{
+    if(!clave) return gratis();
+    try{return await tavily(q,tipo)}catch(e){if(tipo==="news")throw e;return {...await gratis(),claveFallo:true}}
+  });
+}
+
+/* Palabras que importan de una búsqueda, y si aparecen en un texto (que ya viene en "plano") */
+const VACIAS=new Set("a al algo ante asi aun cada como con cual cuales cuando cuanta cuantas cuanto cuantos de del desde donde dos e el ella ellos en entre era eran es esa ese eso esta estan este esto fue fueron ha han hace hacer hasta hay la las le les lo los mas me mi muy no nos o para pero por porque que quien quienes se ser si sin sobre son su sus tan te tiene tienen todo tu un una unas uno unos y ya yo".split(" "));
+const palabras=q=>[...new Set(plano(q||"").split(/[^a-z0-9]+/).filter(x=>x.length>1&&!VACIAS.has(x)))];
+const raiz=x=>{if(x.length>4)x=x.replace(/(?:es|s)$/,"");return x.length>4?x.replace(/[aeio]$/,""):x};
+const contiene=(t,x)=>new RegExp("(?:^|[^a-z0-9])"+raiz(x)).test(t);
+const completa=(t,x)=>new RegExp("(?:^|[^a-z0-9])"+raiz(x)+"(?:[aeio]?s?|es)(?:$|[^a-z0-9])").test(t);
+const cubre=(t,l,como=contiene)=>l.length?l.filter(x=>como(t,x)).length/l.length:0;
+const enTexto=u=>{try{u=decodeURIComponent(u)}catch{}return u.replace(/[-_/.+=?&]+/g," ")};
+const ADULTO=/porn|xxx|xvideos|xnxx|hentai|\bescorts?\b|onlyfans|nsfw|\bmilf|erotic|camgirl/i;
+
+/* "cr7" → "Cristiano Ronaldo": las redirecciones de Wikipedia sirven para entender apodos */
+const memoTitulo=new Map();
+const tituloDe=t=>guarda(memoTitulo,plano(t),async()=>(await wiki({action:"query",list:"search",srsearch:t,srlimit:1,srprop:"redirecttitle"})).query?.search?.[0]||null);
+async function sinApodos(q,e){
+  const b=e.tema?await tituloDe(e.tema).catch(()=>null):null;
+  if(!b||plano(b.redirecttitle||"")!==plano(e.tema)) return {q,tema:e.tema};
+  const bien=b.title.replace(/ \(.*\)$/,""); return {q:q.replace(e.tema,()=>bien),tema:bien};
+}
+/* La gente busca sin acentos ("cancun") y Mwmbl sí los distingue: se copian de cómo escribe esas palabras Wikipedia */
+const memoPaginas=new Map(),primeras=q=>guarda(memoPaginas,q,()=>paginas(q,0));
+async function acentuar(q){
+  const faltan=palabras(q),cuenta={},w=await primeras(q).catch(()=>null);
+  for(const x of (w?.lista||[]).map(p=>p.title+" "+(p.extract||"")).join(" ").toLowerCase().normalize("NFC").match(/[\p{L}\p{N}]+/gu)||[]){
+    const p=plano(x); if(faltan.includes(p)) (cuenta[p]??={})[x]=(cuenta[p][x]||0)+1;
+  }
+  const mapa=Object.fromEntries(Object.entries(cuenta).map(([p,c])=>[p,Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]]));
+  return t=>t.replace(/[\p{L}\p{N}]+/gu,x=>plano(x)===x.toLowerCase()&&mapa[x.toLowerCase()]||x);
+}
+/* Mwmbl pide máximo una búsqueda por segundo y 1,000 al mes por conexión: van en fila,
+   y los resultados se recuerdan mientras la pestaña siga abierta */
+let turnoMw=Promise.resolve(),ultimaMw=0;
+async function mwmbl(q){
+  const k="mwmbl|"+q,mia=vuelta; try{const g=sessionStorage.getItem(k);if(g)return JSON.parse(g)}catch{}
+  const pide=async()=>{
+    await new Promise(r=>setTimeout(r,Math.max(0,ultimaMw+1100-Date.now())));
+    if(mia!==vuelta) throw new Error("ya se buscó otra cosa"); ultimaMw=Date.now();
+    return ((await json("https://api.mwmbl.org/api/v2/search/",{q})).results||[]).map(r=>({url:urlSegura(r.url),title:(r.title||"").trim(),content:(r.content||"").trim()})).filter(r=>r.url&&r.title);
+  };
+  const r=turnoMw.then(pide); turnoMw=r.catch(()=>{}); const l=await r;
+  try{sessionStorage.setItem(k,JSON.stringify(l))}catch{} return l;
+}
+const sinMovil=h=>h.replace(/^(?:m|es|es-la|mobile)\./,"");
+const llaveDe=u=>sinMovil(dominio(u))+new URL(u).pathname.replace(/\/$/,"");
+/* Idioma aproximado de un resultado: "es", "en", "x" (otro) o "" si no se sabe */
+const LENGUAS=[["es",/\b(?:el|los|las|del|para|con|una|y|por|en|como|que|mas|tu|sus|al|hoy|receta|mejores|anos?)\b/g],["en",/\b(?:the|of|and|to|for|with|is|are|in|on|by|how|what|from|your|you|at|an|its|best)\b/g],["x",/\b(?:der|die|das|und|fur|mit|von|im|zu|ist|den|auf|le|les|des|et|pour|avec|dans|du|sur|aux|nao|em|os|dos|uma|com|il|di|della|che|gli|nel|het|een|van|og|och)\b/g]];
+function idioma(r){
+  const h=dominio(r.url); if(/[\u0370-\u06ff\u3040-\u9fff\uac00-\ud7af]/.test(r.title)) return "x";
+  if(/\.(?:mx|es|ar|cl|pe|uy|ec|ve|gt|cr|bo|py|sv|hn|com\.co|com\.do)$/.test(h)||/^es\./.test(h)||/\/(?:es|us-es|es-[a-z]+|mx)\//i.test(r.url)||/[ñ¿¡]/.test(r.title+r.content)) return "es";
+  const t=plano(r.title+" "+r.content),[a,b,c]=LENGUAS.map(l=>(t.match(l[1])||[]).length);
+  if(a<3&&/\.(?:de|at|ch|fr|be|nl|it|pt|br|pl|ru|jp|cz|se|no|dk|fi|hu|ro|tr|gr)$/.test(h)) return "x";
+  return c>a&&c>b?"x":a>b?"es":b>a?"en":"";
+}
+async function libre(q,previa){
+  const e=entender(q,previa),[s,ac]=await Promise.all([sinApodos(q,e),acentuar(q)]),arma=t=>e.tipo==="cantidad"?`cuantos ${e.cosa} tiene ${t}`:t===e.tema?q:s.q;
+  const completa=arma(s.tema),k=palabras(completa),k0=palabras(arma(e.tema)),temas=[palabras(s.tema||q),palabras(e.tema||q)],cub=t=>Math.max(...temas.map(l=>cubre(t,l)));
+  const minimo=Math.min(...temas.map(l=>l.length))<3?1:.67,resto=k.filter(x=>!temas.some(l=>l.includes(x))),numeros=k0.filter(x=>/^\d+$/.test(x));
+  const tal=Object.fromEntries((completa+" "+q).split(/[^\p{L}\p{N}]+/u).map(w=>[plano(w),w])),justa=(t,l)=>l.filter(x=>new RegExp("(?:^|[^a-z0-9])"+x+"(?:$|[^a-z0-9])").test(t)).length/(l.length||1);
+  const sel=new Map(),sitios={},listas=[],llenas=l=>[...sel.values()].filter(r=>!r.faltan.length&&(!l||idioma(r)===l)).length;
+  const mete=(crudos,sirve,menos=0,nombre=k)=>crudos.forEach((r,i)=>{
+    const h=dominio(r.url),u=new URL(r.url),base=sinMovil(h),portada=u.pathname.length<2&&!u.search;
+    const t=plano(r.title),todo=plano(r.title+" "+r.content+" "+enTexto(r.url)),marca=h.split(".").slice(-2)[0]===nombre.join("");
+    if(/(?:^|\.)wikipedia\.org$/.test(h)||ADULTO.test(r.url+" "+r.title)||!sirve(t,todo)) return;
+    /* Páginas en otros idiomas no; la portada del sitio que se busca ("facebook"), siempre */
+    const l=idioma(r); if(marca?!portada&&l!=="es":l==="x") return;
+    /* Palabras de la búsqueda que esa página no trae: se avisa, como hace Google */
+    const faltan=(cub(todo)===1?resto:k0).filter(x=>!contiene(todo,x)).map(x=>tal[x]||x); if(faltan.length&&!marca&&l!=="es"&&cubre(todo,k0)<=.5) return;
+    const pts=cub(t)*4+cubre(t,resto)*4+cubre(todo,resto)+Math.max(justa(t,k),justa(t,k0)*1.5)*2+(l==="es"?3:l==="en"?0:1)+(marca?(portada?8:1):0)-(base===h?0:.5)-(numeros.some(x=>!contiene(todo,x))?3:0)-(/\bpag(?:e|ina) \d+ (?:of|de)\b/.test(t)?4:0)-i*.03-menos;
+    if((sel.get(llaveDe(r.url))?.pts??-99)<pts) sel.set(llaveDe(r.url),{...r,title:marca&&l==="x"?r.title.split(/ [-–|] |:/)[0]:r.title,pts,faltan});
+  });
+  const busca=async(f,...x)=>{const l=await mwmbl(f).catch(()=>null);listas.push(l);mete(l||[],...x)};
+  /* Una búsqueda a la vez, y solo otra más si salió poco en español. Las palabras clave con "de" encuentran más
+     ("receta pozole de", "messi de"); en las preguntas y los apodos se empieza por la frase como la escribieron */
+  const libreDe=!e.pregunta&&!esPregunta(q),una=t=>libreDe&&!/\s/.test(t)?t+" de":t;
+  const frase=ac(completa),escrita=ac(arma(e.tema)),claves=k.length?ac(k.join(" "))+" de":"",suelta=libreDe&&frase.split(/\s+/).length>k.length;
+  const formas=escrita!==frase?(e.tipo==="cantidad"||/\d/.test(e.tema)?[frase,escrita]:[una(escrita),frase]):suelta||una(frase)!==frase?[claves,frase]:[frase,claves];
+  for(const f of new Set(formas.filter(Boolean))) if(llenas("es")<5) await busca(f,(t,todo)=>cub(todo)>=minimo);
+  if(listas.every(x=>!x)) throw new Error("sin web");
+  /* Si casi no hubo nada, busca lo más particular, que casi siempre va al final ("cancún" en "vacaciones en cancún") */
+  if(llenas()<2&&(e.pregunta||k.length>1&&(!esPregunta(q)||!sel.size))){
+    const fin=e.pregunta?palabras(s.tema):k0.filter(x=>x.length>2&&!numeros.includes(x)).slice(-1);
+    if(fin.length) await busca(ac(e.pregunta?s.tema:fin[0]),t=>cubre(t,fin)===1,3,fin);
+  }
+  const results=[...sel.values()].sort((a,b)=>!!a.faltan.length-!!b.faltan.length||b.pts-a.pts).filter(r=>{
+    const d=dominio(r.url).split(".").slice(-2).join("."),t=d+plano(r.title).replace(/[^a-z]+/g," ").slice(0,50); if(sitios[t]) return false;
+    sitios[t]=1; return (sitios[d]=(sitios[d]||0)+1)<=(/^(?:com|gob|org|edu)\./.test(d)?9:2);
+  });
+  return {libre:true,e,tema:s.tema,cub,results,titulos:listas.flatMap(x=>x||[]).filter(r=>!ADULTO.test(r.title)&&idioma(r)==="es"&&cub(plano(r.title))>0)};
+}
+
+/* ---------- Leer la página encontrada y sacar el dato ---------- */
+const memoLeer=new Map();
+const leer=u=>guarda(memoLeer,u,async()=>{
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const r=await fetch("https://r.jina.ai/"+u.split("#")[0],{headers:{"X-Return-Format":"text","X-Engine":"direct"},signal:c.signal});if(!r.ok)throw new Error(r.status);return (await r.text()).slice(0,80000)}
+  finally{clearTimeout(t)}
+});
+const oraciones=t=>t.split("\n").filter(x=>x.length>60&&!x.includes("\t")&&/[.:;]/.test(x)).flatMap(p=>p.replace(/([a-záéíóúñ0-9»")\]]{2}[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿«])/g,"$1\u0001").split("\u0001")).map(x=>x.replace(/\s+/g," ").trim());
+const entero=s=>{s=(s||"").trim();return /^(?:\d{1,3}(?:[.,\u00a0 ]\d{3})+|\d+)$/.test(s)?+s.replace(/\D/g,""):null};
+/* Fecha del artículo: la primera fecha completa después del título */
+function fechaDe(t,titulo){
+  const i=Math.max(0,t.indexOf(titulo.slice(0,24))),z=t.slice(i,i+1500),M=MESES.map(x=>x.slice(0,3)); let m,d;
+  if(m=/(\d{1,2}) (?:de )?(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*\.?,? (?:del? )?(20\d\d)/i.exec(z)) d=[+m[3],M.indexOf(m[2].toLowerCase()),+m[1]];
+  else if(m=/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/.exec(z)) d=[+m[3],m[2]-1,+m[1]];
+  else if(m=/\b(20\d\d)-(\d\d)-(\d\d)\b/.exec(z)) d=[+m[1],m[2]-1,+m[3]];
+  if(!d||d[1]<0||d[1]>11) return null;
+  const o=Date.UTC(...d); return o>Date.now()+864e5?null:{o,t:`${d[2]} de ${MESES[d[1]]} de ${d[0]}`};
+}
+function sacarConteo(t,cosa){
+  const l=palabras(cosa),tablas=[]; let g=[],mejor=null; if(!l.length) return null;
+  for(const x of [...t.split("\n"),""]){if(x.includes("\t"))g.push(x.split("\t").map(c=>c.trim()));else{if(g.length>1)tablas.push(g);g=[]}}
+  for(const g of tablas){
+    const cab=g[0],col=cab.findIndex(c=>c&&entero(c)==null&&cubre(plano(c),l)===1); if(col<1) continue;
+    /* Las filas de total suelen traer menos celdas: se alinean por la derecha */
+    const val=f=>entero(f[f.length<cab.length?f.length-(cab.length-col):col]),tot=g.slice(1).find(f=>/^total/i.test(f[0])),n=tot?val(tot):null;
+    const filas=g.slice(1).filter(f=>f!==tot&&f[0]&&val(f)!=null).map(f=>[f[0],val(f)]);
+    if(n!=null&&filas.every(f=>f[1]<=n)&&(!mejor||n>mejor.n)) mejor={n,cab:[cab[0],cab[col]],filas:filas.slice(0,6)};
+  }
+  if(mejor) return mejor;
+  const R=new RegExp("(?:^|[^\\d.,])(\\d{1,3}(?:[.,]\\d{3})+|\\d+) (?:[a-z]+ ){0,2}"+raiz(l[0]));
+  const c=oraciones(t).map(x=>{
+    const p=plano(x),m=R.exec(p); if(!m||x.length>420||l.some(w=>!contiene(p,w))) return null;
+    return {n:entero(m[1]),frase:x,pts:(/total|carrera|oficial|historia/.test(p)?3:0)+(/suma|lleva|acumula|alcanz|llego a|tiene/.test(p)?2:0)-(/por (?:partido|encuentro)|temporada|este ano|en esta|ante |contra /.test(p)?3:0)};
+  }).filter(x=>x&&x.n!=null&&x.pts>=4).sort((a,b)=>b.pts-a.pts)[0];
+  return c?{n:c.n,frase:c.frase,filas:[]}:null;
+}
+/* Conteos que cambian ("cuántos goles tiene…"): solo de páginas cuyo título habla justo de eso; gana la más reciente */
+async function conteo(d){
+  const c=palabras(d.e.cosa),cand=d.results.filter(r=>{const t=plano(r.title+" "+enTexto(r.url));return d.cub(t)===1&&cubre(t,c)===1}).slice(0,3);
+  const l=(await Promise.all(cand.map(async r=>{try{const t=await leer(r.url),x=sacarConteo(t,d.e.cosa);return x&&{...x,url:r.url,titulo:r.title,fecha:fechaDe(t,r.title)}}catch{return null}}))).filter(Boolean).sort((a,b)=>(b.fecha?.o||0)-(a.fecha?.o||0));
+  const x=l[0]; return x?{...x,arriba:`${d.e.cosa[0].toUpperCase()+d.e.cosa.slice(1)}: ${d.tema}`,dato:`${num(x.n,0)} ${d.e.cosa}`,texto:x.frase}:null;
+}
+/* Goles de futbolistas: la ficha y las tablas de Wikipedia (clubes + selección) */
+function rejilla(t){
+  const g=[...t.rows].map(()=>[]);
+  [...t.rows].forEach((tr,i)=>{let j=0;for(const c of tr.cells){
+    while(g[i][j]) j++;
+    const an=Math.min(c.colSpan,40),al=Math.min(c.rowSpan||1,g.length-i),x=c.textContent.replace(/\s+/g," ").trim();
+    for(let a=0;a<al;a++) for(let b=0;b<an;b++) g[i+a][j+b]={x,c}; j+=an;
+  }});
+  return g;
+}
+const enlace=c=>[...c.querySelectorAll("a")].map(a=>a.textContent.trim()).find(Boolean)||c.textContent.replace(/\s+/g," ").trim();
+async function golesDe(e){
+  if(plano(e.cosa)!=="goles"||!e.tema) return null;
+  const b=await tituloDe(e.tema),nombre=plano(b?.title+" "+(b?.redirecttitle||"")); if(!b||cubre(nombre,palabras(e.tema))<1) return null;
+  const parte=async s=>{const h=new DOMParser().parseFromString((await wiki({action:"parse",pageid:b.pageid,prop:"text",section:s,disableeditsection:1})).parse.text,"text/html");h.querySelectorAll("sup,style").forEach(n=>n.remove());return h};
+  const fi=[...(await parte(0)).querySelectorAll("table tr")].map(r=>[...r.cells]),busca=(re,l=fi)=>l.findIndex(c=>c[0]&&re.test(c[0].textContent.trim())),n1=c=>{const m=/\d[\d.,\u00a0]*/.exec(c?.textContent||"");return m?+m[0].replace(/\D/g,""):null};
+  const ic=busca(/^goles\s+en\s+clubes/i),is=busca(/^selección\s+nacional/i),se=is<0?[]:fi.slice(is),ig=busca(/^part\.?\s*\(goles\)/i,se);
+  const clubes=ic<0?null:n1(fi[ic][1]),mg=ig<0?null:/\((\d+)/.exec(se[ig][1]?.textContent||""),sel=mg?+mg[1]:null; if(clubes==null) return null;
+  const ip=busca(/^selección$/i,se),pais=ip<0?"":enlace(se[ip][1]),titulo=b.title.replace(/ \(.*\)$/,"");
+  const r={arriba:"Goles: "+titulo,titulo:b.title,url:"https://es.wikipedia.org/?curid="+b.pageid,wiki:true,cab:["Equipo","Goles"],filas:[["Clubes",clubes],...(sel!=null?[[pais?`Selección (${pais})`:"Selección",sel]]:[])],
+    dato:`${num(clubes+(sel||0),0)} goles${sel==null?" con clubes":""}`,texto:sel!=null?`Son ${num(clubes,0)} goles con clubes y ${num(sel,0)} con su selección.`:"Solo cuenta los goles con clubes; la ficha no dice los de su selección."};
+  /* Desglose por club: solo se usa si suma exactamente lo que dice la ficha */
+  try{
+    const sec=(await wiki({action:"parse",pageid:b.pageid,prop:"sections"})).parse.sections.find(x=>/^estad[ií]sticas/i.test(x.line)); if(!sec) return r;
+    const h=await parte(sec.index),t=[...h.querySelectorAll("table")].find(t=>/total carrera/i.test(t.textContent)&&/goles/i.test(t.textContent)); if(!t) return r;
+    r.act=/actualizad[oa][^.]{0,90}?(\d{1,2} de [a-z]+ de \d{4})/i.exec(h.body.textContent.replace(/\s+/g," "))?.[1];
+    const g=rejilla(t),ancho=Math.max(...g.map(f=>f.length)); let col=-1;
+    for(let j=0;j<ancho;j++) if(g.slice(0,2).some(f=>/^goles$/i.test(f[j]?.x||""))&&/^total/i.test(g[0][j]?.x||"")) col=j;
+    if(col<0) return r;
+    /* Vale el "Total club"; si un equipo no lo trae, se suman sus temporadas (los totales por etapa no cuentan) */
+    const total=new Map(),suma=new Map();
+    for(const f of g.slice(2)){
+      if(/^total carrera/i.test(f[0]?.x||"")) break;
+      const v=entero(f[col]?.x); if(!f[0]||v==null) continue;
+      const n=enlace(f[0].c),et=f.slice(1,4).map(z=>z?.x||"").find(x=>/^total/i.test(x));
+      if(!suma.has(n)) suma.set(n,0);
+      if(!et) suma.set(n,suma.get(n)+v); else if(/club/i.test(et)) total.set(n,v);
+    }
+    const l=[...suma].map(([n,v])=>[n,total.get(n)??v]);
+    if(l.length&&l.reduce((s,x)=>s+x[1],0)===clubes) r.filas=[...l,...r.filas.slice(1)].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  }catch{}
+  return r;
+}
+const esPregunta=q=>/^(?:y )?(?:a |de |en |para |por )?(?:que|quien|quienes|cuando|donde|como|cual|cuales|cuant[oa]s?)\b/.test(plano(q).replace(/^[¿¡\s]+/,""));
+const SENAL={porque:/porque|debido|se debe|a causa|ya que|gracias a|raz[oó]n|provoca|consecuencia/i,cuando:/\d{1,2} de [a-z]+|\b1\d{3}\b|\b20\d\d\b|siglo/i};
+const RUIDO=/publicad[oa]|actualizad[oa]|aniversario|suscr[ií]b|newsletter|haz clic|lee (?:también|más)|síguenos|derechos reservados|getty|cookies|en este (?:artículo|video|vídeo)|te (?:explicamos|contamos|decimos)|a continuación|comparte|supuest|conspira|falso|montaje/i;
+const sirveFrase=x=>x.length>=50&&x.length<=420&&!/[¿?]/.test(x)&&!/^[*"«“(]/.test(x)&&!/^(?:cuánt|cuál|qué |quién|cuándo|cómo |dónde|por qué )/i.test(x)&&!RUIDO.test(x);
+/* Preguntas abiertas: busca el párrafo que mejor contesta en Wikipedia y en las páginas encontradas.
+   Si ninguna frase contesta de verdad, no pone nada: mejor sin respuesta que una equivocada */
+async function fragmento(q,d){
+  const s=plano(q).replace(/[¿?¡!]/g,"").trim(),l=palabras(s),tipo=/^por que/.test(s)?"porque":/^(?:cuando|en que (?:ano|fecha|dia))/.test(s)?"cuando":""; if(l.length<2) return null;
+  const w=(await wiki({action:"query",list:"search",srsearch:l.join(" "),srlimit:4}).catch(()=>null))?.query?.search||[];
+  const docs=(await Promise.all([
+    ...w.map(async b=>{const p=(await wiki({action:"query",pageids:b.pageid,prop:"extracts|info",explaintext:1,inprop:"url"})).query.pages[0];return{titulo:p.title,url:p.fullurl,fr:frases(p.extract||"")}}),
+    ...d.results.filter(r=>cubre(plano(r.title),l)>=.67).slice(0,2).map(async r=>{const t=await leer(r.url);return{titulo:r.title,url:r.url,fecha:fechaDe(t,r.title),fr:oraciones(t)}})
+  ].map(p=>p.catch(()=>null)))).filter(Boolean);
+  let mejor=null;
+  for(const o of docs) o.fr.forEach((x,i)=>{
+    if(!sirveFrase(x)) return;
+    const sig=o.fr[i+1],v=tipo!=="cuando"&&sig&&sirveFrase(sig)&&x.length+sig.length<400&&cubre(plano(sig),l)>0?x+" "+sig:x,c=cubre(plano(v),l),ti=cubre(plano(o.titulo),l);
+    if(c<.66||(tipo&&!SENAL[tipo].test(v))||(tipo==="cuando"&&(c<1||ti<.5))) return;
+    const pts=c*10+ti*3+(tipo==="porque"&&/porque|se debe|debido/i.test(v)?1.5:0)+(i<4?1:0)+(cubre(plano(x),l)===1?1:0)-(/^(?:Est[ea]|Dich|Él|Ella|Sin embargo|Además|También|Por (?:ello|eso|tanto))/.test(x)?1.5:0);
+    if(mejor&&pts<=mejor.pts) return;
+    const f=tipo==="cuando"&&(c===1||ti>=.66)?v.match(/\d{1,2} de [a-z]+ (?:de|del) \d{4}|(?<!\d)(?:1\d{3}|20\d\d)(?!\d)/gi):null,t=v.replace(/^(?:Y|Pero|O|Así que|Entonces|Pues),? (?=\S)/,"");
+    mejor={pts,dato:f?.length===1?f[0]:"",texto:t[0].toUpperCase()+t.slice(1),titulo:o.titulo,url:o.url,fecha:o.fecha};
+  });
+  return mejor;
+}
+async function pasaje(q,d,e=d?.e||entender(q)){
+  if(e.tipo==="cantidad") return await golesDe(e).catch(()=>null)||(d?.libre?conteo(d):null);
+  return d?.libre&&esPregunta(q)?fragmento(q,d):null;
+}
+function panelPasaje(p){
+  const quien=el("p",{className:"quien"}),h=dominio(p.url); quien.innerHTML=BUHO; quien.append("Tecolote responde");
+  return el("section",{className:"respuesta"},quien,p.arriba&&el("p",{className:"titular"},p.arriba),p.dato&&el("p",{className:"dato"},p.dato),p.texto&&el("div",{className:"texto"},el("p",{},p.texto)),
+    p.filas?.length>0&&el("table",{className:"datos"},el("tr",{},...p.cab.map(c=>el("th",{scope:"col"},c))),...p.filas.map(([a,b])=>el("tr",{},el("td",{},a),el("td",{},num(b,0))))),
+    el("div",{className:"fuentes"},liga(p.url,`${p.wiki?"Wikipedia":h}: ${corta(p.titulo,60)}`)),
+    el("p",{className:"nota"},p.wiki?`Cuenta hecha con datos de Wikipedia${p.act?`, actualizados al ${p.act}`:""}. Otras fuentes pueden contar distinto.`:`Sacado automáticamente de ${/wikipedia/.test(h)?"Wikipedia":h}${p.fecha?`, artículo del ${p.fecha.t}`:""}. Puede tener errores o haber cambiado.`));
+}
+
+/* ---------- Noticias: canales RSS que los periódicos publican para compartir ---------- */
+/* En internet solo salen medios que dejan usar sus titulares en otros sitios (con su resumen y su liga, sin fotos).
+   En tu computadora también salen los que son para uso personal, con fotos */
+const EN_CASA=location.protocol==="file:"||/^(?:localhost|127\.0\.0\.1)$/.test(location.hostname);
+const EP="https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/",AS="https://feeds.as.com/mrss-s/pages/as/site/";
+const CANALES=["https://www.eleconomista.com.mx/rss/ultimas-noticias",...(EN_CASA?[EP+"portada",...["mexico","deportes","internacional","america","economia","tecnologia","ciencia","cultura","gente"].map(x=>EP+"section/"+x+"/portada"),AS+"as.com/portada",AS+"mexico.as.com/portada",AS+"mexico.as.com/section/futbol/portada",...["tikitakas","actualidad","meristation"].map(x=>AS+"as.com/section/"+x+"/portada"),"https://rss.dw.com/xml/rss-sp-all"]:[])];
+/* Medios de contenido libre donde además se puede buscar por tema */
+const LIBRES=["https://es.globalvoices.org","https://ciencia.nasa.gov","https://www.ladobe.com.mx"];
+const memoCanales=new Map();
+const soloTexto=h=>(new DOMParser().parseFromString(h||"","text/html").body.textContent||"").replace(/\s+/g," ").trim();
+const recientes=(a,b)=>b.published_date.localeCompare(a.published_date);
+/* Se vuelven a leer cada 10 minutos; si un periódico falla, se siguen usando los demás */
+const canales=()=>guarda(memoCanales,Math.floor(Date.now()/6e5),async()=>{
+  const l=await Promise.all(CANALES.map(async u=>{
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+    try{
+      const x=new DOMParser().parseFromString(await (await fetch(u,{signal:c.signal})).text(),"text/xml"),dato=(i,n)=>i.getElementsByTagName(n)[0]?.textContent.trim()||"";
+      return [...x.querySelectorAll("item")].map(i=>{
+        const f=new Date(dato(i,"pubDate")),m=EN_CASA&&[...i.getElementsByTagName("media:content"),...i.getElementsByTagName("media:thumbnail"),...i.getElementsByTagName("enclosure")].find(m=>!/video|audio/.test((m.getAttribute("type")||"")+(m.getAttribute("medium")||"")));
+        return {url:urlSegura(dato(i,"link")),title:soloTexto(dato(i,"title")),content:soloTexto(dato(i,"description")),entero:!EN_CASA,published_date:isNaN(f)?"":f.toISOString(),imagen:m?m.getAttribute("url")||"":""};
+      }).filter(r=>r.url&&r.title&&!(Date.now()-new Date(r.published_date)>7776e6)&&!/\/\/english\./.test(r.url)&&!ADULTO.test(r.title));
+    }catch{return []}finally{clearTimeout(t)}
+  }));
+  const vistos=new Set(),r=l.flat().filter(x=>{const k=plano(x.title).slice(0,60);return !vistos.has(k)&&vistos.add(k)}).sort(recientes);
+  if(!r.length) throw new Error("sin noticias"); return r;
+});
+const porTema=t=>guarda(memoCanales,"tema|"+t,async()=>(await Promise.all(LIBRES.map(async u=>{
+  try{
+    const l=await json(u+"/wp-json/wp/v2/posts",{...(t?{search:t}:{}),after:new Date(Date.now()-31536e6).toISOString().slice(0,19),per_page:t?10:4,_fields:"title,link,date_gmt,excerpt"});
+    return l.map(x=>({url:urlSegura(x.link),title:soloTexto(x.title?.rendered),content:soloTexto(x.excerpt?.rendered),published_date:x.date_gmt?x.date_gmt+"Z":"",imagen:""}));
+  }catch{return []}
+}))).flat().filter(r=>r.url&&r.title));
+const dominio=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch{return""}};
+const limpio=t=>(t||"").replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/[#*_`|>]+/g," ").replace(/\s+/g," ").trim();
+function fecha(t){const d=new Date(t);return t&&!isNaN(d)?d.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric",...(/T/.test(t)?{}:{timeZone:"UTC"})}):""}
+function filaWeb(x){
+  const f=fila(x.url,[dominio(x.url),fecha(x.published_date)].filter(Boolean).join(" · "),x.title||dominio(x.url),x.entero?x.content:corta(limpio(x.content),240),"",x.favicon);
+  if(x.faltan?.length) f.append(el("p",{className:"faltan"},"No incluye: ",el("s",{},x.faltan.join(", ")))); return f;
+}
+/* Convierte el texto de la respuesta (párrafos, listas, tablas, negritas) sin usar HTML ajeno */
+function texto(t,q){
+  let marcado=!/^[¿\s]*cuant/.test(plano(q));
+  const linea=s=>s.replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").split(/(\*\*[^*]+\*\*)/).flatMap(z=>{
+    const fuerte=/^\*\*/.test(z); z=z.replace(/\*\*/g,"");
+    const m=!marcado&&/\d[\d.,]*\d|\d/.exec(z.replace(/\b[A-Za-z]+\d+\b/g,w=>"_".repeat(w.length)));
+    if(!m) return [fuerte?el("strong",{},z):z];
+    marcado=true; const n=m[0].length,sig=/^ (?:millones|mil|goles|años|kilómetros|km|metros|habitantes|veces|días|horas|%)\b/.exec(z.slice(m.index+n))?.[0]||"";
+    return [z.slice(0,m.index),el("mark",{},m[0]+sig),z.slice(m.index+n+sig.length)];
+  });
+  const salida=[]; let ul=null,tb=null;
+  for(let l of t.split("\n")){
+    l=l.trim(); if(!l){ul=tb=null;continue}
+    if(/^\|.*\|$/.test(l)){
+      if(/^[|\s:-]+$/.test(l)) continue;
+      const cab=!tb; if(cab){tb=el("table");salida.push(tb)}
+      tb.append(el("tr",{},...l.slice(1,-1).split("|").map(c=>el(cab?"th":"td",{},...linea(c.trim())))));continue;
+    }
+    tb=null; const b=/^[-*•]\s+(.*)/.exec(l);
+    if(b){if(!ul){ul=el("ul");salida.push(ul)}ul.append(el("li",{},...linea(b[1])));continue}
+    ul=null; salida.push(/^#+\s/.test(l)?el("p",{},el("strong",{},l.replace(/^#+\s*/,""))):el("p",{},...linea(l)));
+  }
+  return salida;
+}
+const BUHO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#FFB81C"/><g fill="#fff" stroke="#2B0F38" stroke-width="6"><circle cx="19" cy="30" r="12"/><circle cx="45" cy="30" r="12"/></g><g fill="#2B0F38"><circle cx="21" cy="31" r="5"/><circle cx="43" cy="31" r="5"/><path d="M27 38h10l-5 13z"/></g></svg>';
+function respuesta(d,q){
+  const quien=el("p",{className:"quien"}); quien.innerHTML=BUHO; quien.append("Tecolote responde");
+  const cuerpo=el("div",{className:"texto"},...texto(d.answer,q)),caja=el("section",{className:"respuesta"},quien,cuerpo);
+  if(d.answer.length>750){
+    cuerpo.classList.add("cerrada"); const b=el("button",{type:"button",className:"boton"},"Mostrar más");
+    b.onclick=()=>{cuerpo.classList.remove("cerrada");b.remove()}; caja.append(b);
+  }
+  caja.append(el("div",{className:"fuentes"},...d.results.slice(0,3).map(x=>{const a=liga(x.url,"");a.append(favi(x.favicon)||"",dominio(x.url));return a})),el("p",{className:"nota"},"Respuesta hecha con IA a partir de estas páginas. Puede tener errores."));
+  return caja;
+}
+/* Preguntas parecidas: salen de los títulos reales de las páginas y se contestan aquí mismo */
+/* La pregunta salió del título de una página: se busca ahí la frase que la contesta */
+async function deLaPagina(p,r,soloFrase=false){
+  const l=palabras(p),s=plano(p),pide=/cuant/.test(s)?/\d|\b(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b/i:/por que/.test(s)?SENAL.porque:/cuando/.test(s)?SENAL.cuando:/./; let mejor=null;
+  oraciones(await leer(r.url).catch(()=>"")).filter(sirveFrase).forEach((x,i)=>{const c=cubre(plano(x),l),pts=c*10-i*.02;if(c>=.6&&pide.test(x)&&(!mejor||pts>mejor.pts))mejor={pts,x}});
+  if(soloFrase&&!mejor) return null; const c=corta(limpio(r.content),240),t=mejor?.x||(c.length>30&&!plano(c).startsWith(plano(limpio(r.title)).slice(0,30))?c:"No pude sacar la respuesta corta, pero esta página lo explica:"); return t?[el("p",{},t),liga(r.url,`${dominio(r.url)}: ${corta(limpio(r.title),60)}`)]:null;
+}
+async function contestaCorto(p,origen){
+  const r=await rapida(p).catch(()=>null); if(r) return [r];
+  const x=await datos(p).catch(()=>null),g=!clave&&!x&&origen?.url?await deLaPagina(p,origen,true):null; if(g) return g;
+  const d=x&&!clave?null:await web(p).catch(()=>null);
+  if(d?.answer) return [...texto(d.answer,p),d.results[0]?liga(d.results[0].url,dominio(d.results[0].url)):""];
+  if(x) return [x.dato&&el("p",{className:"dato chico"},x.dato),el("p",{},x.intro.join(" ")),liga(x.url,"Wikipedia: "+x.titulo)].filter(Boolean);
+  const z=await pasaje(p,d).catch(()=>null);
+  return z?[z.dato&&el("p",{className:"dato chico"},z.dato),z.texto&&el("p",{},z.texto),liga(z.url,`${dominio(z.url)}: ${corta(z.titulo,60)}`),z.fecha&&el("p",{className:"nota"},"Artículo del "+z.fecha.t+".")].filter(Boolean):origen?.url?deLaPagina(p,origen):null;
+}
+function preguntas(d,q){
+  const limpia=s=>plano(s).replace(/[^a-z0-9 ]/g,"").trim(),vistas=new Set([limpia(q)]),lista=[],clavePr=d.cub&&palabras(d.tema||q).filter(x=>!/^\d+$/.test(x)).pop();
+  for(const r of [...(d.titulos||[]),...d.results]){
+    const t=limpio(r.title),m=/¿[^?]{8,110}\?/.exec(t)||/^(?:Cuánt[oa]s?|Qué|Quién(?:es)?|Cuándo|Cómo|Dónde|Cuál(?:es)?|Por qué)\s[^:|–?]{8,100}/i.exec(t.split(/ [-|–] /)[0]);
+    if(!m||/…/.test(m[0])) continue;
+    let p=m[0].trim(); if(!/^¿/.test(p)) p="¿"+p[0].toUpperCase()+p.slice(1)+"?";
+    const k=limpia(p),o=entender(p),pp=plano(p); if(vistas.has(k)||d.cub&&d.cub(pp)<1&&!(clavePr&&contiene(pp,clavePr))||d.cub&&o.pregunta&&o.tipo===d.e.tipo&&o.cosa===d.e.cosa&&d.cub(plano(o.tema))===1) continue; vistas.add(k); lista.push([p,r]);
+  }
+  if(!lista.length) return null;
+  return el("section",{className:"preguntas"},el("h2",{},"Más preguntas"),...lista.slice(0,4).map(([p,r])=>{
+    const c=el("div",{}),de=el("details",{},el("summary",{},p),c); let hecho=false;
+    de.ontoggle=async()=>{
+      if(!de.open||hecho) return; hecho=true; c.replaceChildren(el("div",{className:"espera"}));
+      const z=await contestaCorto(p,r).catch(()=>null);
+      c.replaceChildren(...(z||["No encontré una respuesta clara. ",el("a",{href:direccion(p,"todo")},"Buscar esta pregunta")]));
+    };
+    return de;
+  }));
+}
+/* ---------- Respuestas con datos: entiende la pregunta y arma fecha, lugar y sucesos ---------- */
+const ART="(?:(?:de |del |en |a )?(?:el |la |los |las |un |una )?)";
+const QUIEN={gano:["Quién ganó","P1346"],invento:["Quién inventó","P61"],descubrio:["Quién descubrió","P61"],escribio:["Quién escribió","P50"],compuso:["Quién compuso","P86","P676"],canta:["Quién canta","P175"],dirigio:["Quién dirigió","P57"],pinto:["Quién pintó","P170"],fundo:["Quién fundó","P112"],creo:["Quién creó","P170","P112","P61","P178"]};
+function entender(q,previa){
+  q=q.normalize("NFC").replace(/[¿?¡!"]/g,"").replace(/\s+/g," ").trim(); const s=plano(q); let m;
+  const fin=(tipo,t,x={})=>{const l=t.replace(new RegExp("^"+ART),"").trim(),c=l.replace(/ (?:en (?:toda )?(?:su |la )?(?:carrera|historia|vida)|en total|hasta (?:hoy|ahora)|actualmente|hoy|ahora)$/,"");return{tipo,tema:l?q.slice(-l.length).slice(0,c.length):previa?.tema||"",pregunta:true,...x}};
+  if(previa&&(m=/^y (.+)$/.exec(s))&&!/^y (cuando|donde|quien|cuant|que|como|cual|por)/.test(s)) return {...previa,...fin(previa.tipo,m[1]),tipo:previa.tipo,cosa:previa.cosa,verbo:previa.verbo};
+  const t=s.replace(/^y /,"");
+  if(m=/^(?:cuando|en que (?:ano|fecha|dia|mes)|que (?:dia|ano|fecha)|fecha|a que hora)(?: (.*))?$/.exec(t)){
+    let r=m[1]||"",tipo="fecha",v;
+    if(v=/^(?:se )?(nacio|murio|fallecio|inicio|empezo|comenzo|estallo|termino|acabo|finalizo|fundo|creo|fundaron|fue|es|era|ocurrio|paso|sucedio|hundio|cayo|construyo|invento|estreno|salio)(?: |$)/.exec(r)){
+      r=r.slice(v[0].length); tipo=v[1]==="nacio"?"nace":/murio|fallecio/.test(v[1])?"muere":/termino|acabo|finalizo/.test(v[1])?"fin":/fundo|creo|fundaron|construyo|invento/.test(v[1])?"crea":/estreno|salio/.test(v[1])?"sale":"fecha";
+      if(v[1]==="hundio"||v[1]==="cayo"){const z=fin("fecha",r);return{...z,tema:(v[1]==="cayo"?"Caída ":"Hundimiento ")+z.tema}}
+    }
+    /* Conteos ("cuántos goles") cambian seguido: esos solo los contesta la búsqueda web */
+    if(v=/^(?:de |del )?(?:el |la )?(inicio|comienzo|fin|final|nacimiento|muerte) (?:de |del )/.exec(r)){r=r.slice(v[0].length);tipo={nacimiento:"nace",muerte:"muere",fin:"fin",final:"fin"}[v[1]]||tipo}
+    return fin(tipo,r);
+  }
+  if(m=/^donde (nacio|murio|fallecio|esta|estan|queda|fue|ocurrio|es|se encuentra|se ubica)(?: (.*))?$/.exec(t)) return fin(m[1]==="nacio"?"naceEn":/murio|fallecio/.test(m[1])?"muereEn":"lugar",m[2]||"");
+  if(m=/^(?:que edad tiene|cuantos anos tiene)(?: (.*))?$/.exec(t)) return fin("edad",m[1]||"");
+  if(m=/^(?:cuanto mide|que altura tiene|(?:cual es )?(?:la )?altura de)(?: (.*))?$/.exec(t)) return fin("altura",m[1]||"");
+  if(m=/^(?:cuantos habitantes tiene|cuanta gente (?:vive en|hay en|tiene)|cuantas personas (?:viven en|hay en)|(?:cual es )?(?:la )?poblacion de)(?: (.*))?$/.exec(t)) return fin("poblacion",m[1]||"");
+  if(m=/^cuant[oa]s? ([a-z ]+?) (?:tiene|tienen|lleva|llevan|ha metido|metio|ha marcado|marco|ha anotado|anoto|gano|ha ganado|hay en|hay|son)(?: (.*))?$/.exec(t)) return fin("cantidad",m[2]||"",{cosa:m[1]});
+  if(m=/^(?:numero de |total de )?goles (?:totales )?de (.+)$/.exec(t)) return fin("cantidad",m[1],{cosa:"goles"});
+  if(m=/^(?:cual es |quien es |quien |que )?(?:el |la )?(capital|presidente|presidenta|moneda|idioma)(?: oficial)? (?:de|del|tiene|se habla en) (.+)$/.exec(t)) return fin(m[1].replace("presidenta","presidente"),m[2]);
+  if(m=/^(?:quien|quienes|que (?:equipo|pais|seleccion|persona)) (?:fue (?:el |la )?que )?(gano|invento|descubrio|escribio|compuso|canta|dirigio|pinto|fundo|creo) (.+)$/.exec(t)) return fin("quien",m[2],{verbo:m[1]});
+  if(m=/^(?:quien (?!es |fue |era )|quien(?:es)? (?:es|fue|era|son|fueron)|que (?:es|fue|son|fueron|significa|paso en)|historia de|cuentame de|hablame de) ?(.*)$/.exec(t)) return fin("que",m[1]||"",/^quien/.test(t)?{persona:true}:{});
+  return {tipo:"que",tema:q,pregunta:false};
+}
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const wd=p=>json("https://www.wikidata.org/w/api.php",{format:"json",origin:"*",...p});
+function valor(cl,p){
+  const v=(cl[p]||[]).filter(x=>x.rank!=="deprecated"&&x.mainsnak.datavalue),pref=v.filter(x=>x.rank==="preferred"),l=pref.length?pref:v;
+  if(p==="P1082") l.sort((a,b)=>(b.qualifiers?.P585?.[0].datavalue?.value.time||"").localeCompare(a.qualifiers?.P585?.[0].datavalue?.value.time||""));
+  return l.map(x=>x.mainsnak.datavalue.value);
+}
+function dia(v){
+  const m=v&&/^([+-])0*(\d+)-(\d\d)-(\d\d)/.exec(v.time); if(!m||v.precision<9) return null;
+  const a=m[2]+(m[1]==="-"?" a. C.":""),n=(m[1]==="-"?-1:1)*m[2];
+  return {ano:n,t:v.precision>=11?`${+m[4]} de ${MESES[m[3]-1]} de ${a}`:v.precision===10?`${MESES[m[3]-1]} de ${a}`:a,orden:n*372+(+m[3]||1)*31+ +m[4],d:m};
+}
+function frases(t){
+  t=t.split(/\n=+ *(?:Véase también|Referencias|Notas|Bibliografía|Enlaces externos|Filmografía|Discografía|Fuentes)/)[0];
+  return t.replace(/\n?=+[^=\n]+=+/g,"\n").replace(/\[\d+\]|\u200b/g,"").replace(/\s*\(\s*[,;]?\s*\)/g,"").replace(/,(?:\s*,)+/g,",").split("\n").flatMap(p=>p.replace(/([a-záéíóúñ0-9»")\]]{2}\.)\s+(?=[A-ZÁÉÍÓÚÑ¿«])/g,"$1\u0001").split("\u0001")).map(x=>x.trim()).filter(x=>x.length>25);
+}
+const CLAVES=/proclam|promulg|firm|batalla|asesin|renunci|inici|estall|comenz|comienz|elegid|elecci|ganó|venci|derrot|tratado|independen|fund|lanz|muri|falleci|naci|tomó|toma de|entr[óa]|captur|decret|constituci|rindi|rendici|invad|ataque|golpe|levantamiento|descubri|inaugur|coron|debut|fich|récord|hundi|acuerdo|declar|abdic|estren|final/i;
+const FUERTES=/asesin(?:ad|aron|ato)|renunci[óa]|promulg|constitución|plan de |independencia|golpe de estado|rendición|se rindi|tratado de|presidencia|presidente|estalló|campeon|balón de oro|premio nobel|abdic/i;
+function sucesos(fr,desde,hasta){
+  const por=new Map();
+  fr.forEach((x,i)=>{
+    if(x.length>330||x.length<45) return;
+    for(const m of x.matchAll(/(\d{1,2})(?:\.?º)? de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre) (?:de|del) (\d{3,4})(?!\d)/gi)){
+    const a=+m[3],me=MESES.indexOf(m[2].toLowerCase().replace("setiembre","septiembre")); if(desde!=null&&a<desde||hasta!=null&&a>hasta||/(?:para|hasta|desde) el (?:día )?$/i.test(x.slice(0,m.index))) continue;
+    const pts=(CLAVES.test(x)?4:0)+(FUERTES.test(x)?4:0)+(m.index<6?3:m.index<60?1:0)+(i<12?2:0)-(x.length>240?1:0)-(/^(?:Él|Ella|Est[ea]|Dich|Sin embargo|Así|También|Además|Su |Sus )/.test(x)?1:0),k=a*372+me*31+ +m[1];
+    let tx=x; if(m.index<4) tx=x.slice(m.index+m[0].length).replace(/^[\s,:;]+/,""); if(tx.length<25) tx=x; tx=tx[0].toUpperCase()+tx.slice(1);
+    if(!por.has(k)||por.get(k).pts<pts) por.set(k,{k,a,pts,f:`${+m[1]} de ${MESES[me]} de ${a}`,tx});
+    }
+  });
+  const l=[...por.values()]; if(l.length<3) return [];
+  /* Reparte los sucesos en el tiempo para no quedarse solo con un año */
+  const cuenta={},sel=[]; l.sort((a,b)=>b.pts-a.pts);
+  for(const tope of [2,9]) for(const x of l) if(sel.length<8&&!sel.includes(x)&&!sel.some(y=>y.tx===x.tx)&&(cuenta[x.a]||0)<tope){sel.push(x);cuenta[x.a]=(cuenta[x.a]||0)+1}
+  return sel.sort((a,b)=>a.k-b.k);
+}
+const memoDatos=new Map(),FE=/\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?: de \d{4})?/;
+function datos(q,previa){
+  const e=entender(q,previa),k=JSON.stringify(e); if(!memoDatos.has(k)){const p=armarDatos(e);memoDatos.set(k,p);p.catch(()=>memoDatos.delete(k))}
+  return memoDatos.get(k);
+}
+/* "Quién es Peso Pluma": la persona, no la categoría de boxeo que se llama igual */
+async function personaDe(t){
+  const l=(await wiki({action:"query",generator:"search",gsrsearch:t,gsrlimit:8,prop:"pageprops",ppprop:"wikibase_item"})).query?.pages||[];
+  const c=l.filter(p=>plano(p.title).replace(/ \(.*\)$/,"")===plano(t)&&p.pageprops?.wikibase_item).sort((a,b)=>a.index-b.index).slice(0,5); if(c.length<2) return null;
+  const en=(await wd({action:"wbgetentities",ids:c.map(p=>p.pageprops.wikibase_item).join("|"),props:"claims"})).entities||{};
+  return c.find(p=>valor(en[p.pageprops.wikibase_item]?.claims||{},"P31").some(x=>x?.id==="Q5"))||null;
+}
+async function armarDatos(e){
+  if(!e.tema||e.tipo==="cantidad") return null;
+  const b=(e.persona&&await personaDe(e.tema).catch(()=>null))||await tituloDe(e.tema); if(!b) return null;
+  const nt=plano(b.title).replace(/ \(.*\)$/,""),nq=plano(e.tema),red=plano(b.redirecttitle||"");
+  if(!e.pregunta&&nt!==nq&&red!==nq) return null;
+  const pg=(await wiki({action:"query",pageids:b.pageid,prop:"extracts|pageprops|info|description",explaintext:1,inprop:"url",ppprop:"wikibase_item|disambiguation"})).query.pages[0];
+  if(pg.pageprops?.disambiguation!=null||!pg.extract) return null;
+  const pal=nq.split(/[^a-z0-9]+/).filter(x=>x.length>3||/\d/.test(x)),cabeza=nt+" "+red+" "+plano(pg.extract.slice(0,600));
+  if(pal.length&&!pal.every(x=>cabeza.includes(x.slice(0,6)))) return null;
+  const id=pg.pageprops?.wikibase_item,cl=id?(await wd({action:"wbgetentities",ids:id,props:"claims"}).catch(()=>null))?.entities?.[id]?.claims||{}:{};
+  const f=p=>dia(valor(cl,p)[0]),nace=f("P569"),muere=f("P570"),punto=f("P585"),ini=f("P580"),fin=f("P582"),crea=f("P571"),sale=f("P577");
+  const LUG={naceEn:["P19"],muereEn:["P20"],lugar:["P276","P131","P17"],capital:["P36"],presidente:["P35","P6"],moneda:["P38"],idioma:["P37"],quien:(QUIEN[e.verbo]||[]).slice(1)};
+  const filas=[["Lugar",["P276"]],["País",["P17"]],["Lugar de nacimiento",["P19"]],["Lugar de muerte",["P20"]],["Capital",["P36"]],["Equipo",["P54"]],["Ocupación",["P106"]],["Causa",["P828"]],["Participantes",["P710"]],["Fundadores",["P112"]],["Autor",["P50"]],["Dirección",["P57"]],["Moneda",["P38"]],["Idioma",["P37"]]];
+  const tope=p=>{const v=valor(cl,p).filter(x=>x?.id).map(x=>x.id);return p==="P54"?v.slice(-1):v.slice(0,4)};
+  const alt=valor(cl,"P2048")[0],uni=alt?.unit?.split("/").pop();
+  const ids=[...new Set([...filas.flatMap(x=>x[1].flatMap(tope)),...(LUG[e.tipo]||[]).flatMap(tope),uni].filter(x=>/^Q/.test(x||"")))].slice(0,50);
+  const lb=ids.length?(await wd({action:"wbgetentities",ids:ids.join("|"),props:"labels",languages:"es|mul|en"}).catch(()=>null))?.entities||{}:{};
+  const nom=i=>{const l=lb[i]?.labels;return l?.es?.value||l?.mul?.value||l?.en?.value},noms=p=>{const l=tope(p).map(nom).filter(Boolean),n=p==="P54"?0:valor(cl,p).filter(x=>x?.id).length-4;return l.join(", ")+(l.length&&n>0?` y ${n} más`:"")};
+  const fr=frases(pg.extract),intro=fr.slice(0,3),tabla=[]; let arriba="",dato="";
+  const rango=ini&&fin&&ini.t!==fin.t?`${ini.t} a ${fin.t}`:"",edad=()=>{const h=muere?[muere.d[2],muere.d[3],muere.d[4]].map(Number):[new Date().getFullYear(),new Date().getMonth()+1,new Date().getDate()];return h[0]-nace.d[2]-(h[1]*31+h[2]<nace.d[3]*31+ +nace.d[4]?1:0)};
+  const T=pg.title;
+  /* Si Wikidata solo da el año de fundación, busca el día exacto en el artículo */
+  let creaT=crea?.t; if(crea&&/^\d+$/.test(creaT)) for(const x of fr){const m=/fund|cread|creó|establec/i.test(x)&&new RegExp("\\d{1,2} de [a-z]+ de "+creaT).exec(x);if(m){creaT=m[0];break}}
+  const cuando=punto||ini,HORA=/(?:a las |las )(\d{1,2}[:.]\d\d(?: ?(?:horas|h|a\. ?m\.|p\. ?m\.))?|\d{1,2} horas|(?:\d{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) (?:y media )?de la (?:mañana|tarde|noche|madrugada))/i;
+  let hora=""; if(cuando&&/^\d+ de/.test(cuando.t)){const dm=cuando.t.replace(/ de -?\d+.*$/,"");const x=fr.find(x=>new RegExp("(^|\\D)"+dm).test(x)&&HORA.test(x));if(x)hora=HORA.exec(x)[1]}
+  if(e.tipo==="nace"&&nace)[arriba,dato]=["Nacimiento de "+T,nace.t];
+  else if(e.tipo==="muere"&&muere)[arriba,dato]=["Muerte de "+T,muere.t];
+  else if(e.tipo==="fin"&&(fin||punto))[arriba,dato]=["Fin: "+T,(fin||punto).t];
+  else if(e.tipo==="edad"&&nace&&valor(cl,"P569")[0].precision>=11)[arriba,dato]=[muere?"Edad al morir: "+T:"Edad de "+T,edad()+" años"];
+  else if(e.tipo==="crea"){if(creaT)[arriba,dato]=["Creación: "+T,creaT]}
+  else if(e.tipo==="sale"){if(sale)[arriba,dato]=["Estreno: "+T,sale.t]}
+  else if(e.tipo==="fecha"){const x=rango||(punto||ini)?.t;if(x)[arriba,dato]=["Fecha: "+T,x]}
+  else if(e.tipo==="poblacion"&&valor(cl,"P1082")[0])[arriba,dato]=["Población de "+T,num(+valor(cl,"P1082")[0].amount,0)+" habitantes"];
+  else if(e.tipo==="altura"&&alt)[arriba,dato]=["Altura de "+T,num(+alt.amount)+" "+(nom(uni)||"")+(+alt.amount!==1&&nom(uni)==="metro"?"s":"")];
+  else if(e.tipo==="presidente"){const a=noms("P35"),b=noms("P6");if(a||b)[arriba,dato]=["Quién gobierna: "+T,!a||!b||a===b?a||b:`${a} (jefatura de Estado) y ${b} (jefatura de Gobierno)`]}
+  else if(e.tipo==="quien"){const x=LUG.quien.map(noms).find(Boolean);if(!x)return null;[arriba,dato]=[QUIEN[e.verbo][0]+": "+T,x]}
+  else if(LUG[e.tipo]){const x=[...new Set(LUG[e.tipo].map(noms).filter(Boolean))].join(", ");if(x)[arriba,dato]=[({naceEn:"Lugar de nacimiento de ",muereEn:"Lugar de muerte de ",capital:"Capital de ",moneda:"Moneda de ",idioma:"Idioma oficial de "}[e.tipo]||"Ubicación: ")+T,x]}
+  if(!dato&&e.tipo==="que"&&(punto||ini))[arriba,dato]=["Fecha: "+T,rango||(punto||ini).t];
+  if(!dato&&e.tipo==="fecha"){const x=fr.slice(0,6).find(x=>FE.test(x));const m=x&&FE.exec(x);if(m)[arriba,dato]=["Fecha que menciona Wikipedia: "+T,m[0]]}
+  const pon=(a,b)=>{if(b&&b!==dato)tabla.push([a,b])};
+  pon("Inicio",ini?.t);pon("Fin",fin?.t);if(!ini)pon("Fecha",punto?.t);pon("Nacimiento",nace?.t);pon("Muerte",muere?.t);pon("Hora",hora);if(!noms("P36"))pon("Creación",creaT);pon("Estreno",sale?.t);
+  for(const [a,ps] of filas){const v=ps.map(noms).filter(Boolean).join(", ");if(v!==T)pon(a,v)}
+  const evento=ini||punto,su=sucesos(fr,evento?evento.ano-1:nace?nace.ano:null,evento?(fin||evento).ano+(fin?0:1):muere?muere.ano:null);
+  const otro=/(?:termin|finaliz|concluy)[a-záéíóú]* el (\d{1,2} de [a-z]+ de \d{4})/.exec(intro.join(" "))?.[1];
+  return {e,difiere:fin&&otro&&otro!==fin.t?otro:"",titulo:T,url:pg.fullurl,arriba,dato:dato&&dato[0].toUpperCase()+dato.slice(1),intro,tabla:tabla.slice(0,8),su,evento:!!evento};
+}
+function panelDatos(x,conTitular=true){
+  const quien=el("p",{className:"quien"}); quien.innerHTML=BUHO; quien.append("Tecolote responde");
+  return el("section",{className:"respuesta"},...(conTitular?[quien,x.arriba&&el("p",{className:"titular"},x.arriba),x.dato&&el("p",{className:"dato"},x.dato),el("div",{className:"texto"},el("p",{},x.intro.join(" ")))]:[]),
+    x.tabla.length>0&&el("h3",{},"Datos"),x.tabla.length>0&&el("table",{className:"datos"},...x.tabla.map(([a,b])=>el("tr",{},el("th",{scope:"row"},a),el("td",{},b)))),
+    x.su.length>0&&el("h3",{},x.evento?"Sucesos importantes":"Fechas importantes"),x.su.length>0&&el("ol",{className:"sucesos"},...x.su.map(z=>el("li",{},el("b",{},z.f),z.tx))),
+    x.difiere&&el("p",{},`Ojo: las fuentes no coinciden en el final. Wikidata y Wikipedia dan fechas distintas (Wikipedia dice ${x.difiere}).`),
+    el("div",{className:"fuentes"},liga(x.url,"Wikipedia: "+x.titulo)),el("p",{className:"nota"},"Datos sacados automáticamente de Wikipedia y Wikidata. Pueden tener errores."));
+}
+function tiraFotos(d,q){
+  const f=(d.images||[]).map(x=>typeof x==="string"?{url:x}:x).filter(x=>urlSegura(x.url)).slice(0,8);
+  return f.length?el("div",{className:"tira"},...f.map(x=>{const i=el("img",{src:x.url,alt:x.description||q,loading:"lazy",referrerPolicy:"no-referrer"}),a=el("a",{href:direccion(q,"img")},i);i.onerror=()=>a.remove();return a})):null;
+}
+function abrirAjustes(){$("#clave").value=clave;$("#ajustes").returnValue="";$("#ajustes").showModal()}
+$(".abre-clave").onclick=abrirAjustes;
+$("#ajustes").onclose=()=>{
+  if($("#ajustes").returnValue!=="guardar") return;
+  clave=$("#clave").value.trim(); try{clave?localStorage.setItem("tecolote-clave",clave):localStorage.removeItem("tecolote-clave")}catch{}
+  memoria.clear(); if(actual.q) pintar();
+};
+function avisoWeb(otra=pintar,t="La búsqueda en la web no respondió. Puede ser tu conexión o que el buscador gratis llegó a su límite. Espera un momento y vuelve a intentar."){
+  const a=el("button",{type:"button",className:"boton"},"Reintentar"); a.onclick=()=>otra();
+  return el("section",{className:"aviso"},el("p",{},t),a);
+}
+function avisoClave(){
+  const b=el("button",{type:"button",className:"boton"},"Ajustes y privacidad"); b.onclick=abrirAjustes;
+  return el("section",{className:"aviso"},el("p",{},"Tu clave no funcionó, así que usé la búsqueda gratis. Revisa que esté bien escrita o si ya gastaste las búsquedas del mes."),b);
+}
+async function paginas(q,desde){
+  const d=await wiki({action:"query",generator:"search",gsrsearch:q,gsrlimit:10,gsroffset:desde,prop:"extracts|pageimages|info|description|pageprops",exintro:1,explaintext:1,exchars:600,exlimit:10,piprop:"thumbnail",pithumbsize:500,pilimit:10,inprop:"url",ppprop:"wikibase_item"});
+  if(d.error) throw new Error(d.error.code);
+  return {lista:(d.query?.pages||[]).map(p=>({...p,extract:(p.extract||"").replace(/\s*\(\s*[,;]?\s*\)/g,"")})).sort((a,b)=>a.index-b.index),sigue:d.continue?.gsroffset};
+}
+async function sitioOficial(p){
+  const id=p?.pageprops?.wikibase_item; if(!id) return null;
+  const d=await json("https://www.wikidata.org/w/api.php",{action:"wbgetclaims",entity:id,property:"P856",format:"json",origin:"*"});
+  const c=(d.claims?.P856||[]).filter(x=>x.rank!=="deprecated"&&x.mainsnak.datavalue);
+  return urlSegura((c.find(x=>x.rank==="preferred")||c[0])?.mainsnak.datavalue.value);
+}
+const filaWiki=p=>fila(p.fullurl,"Wikipedia › "+p.title,p.title,corta((p.extract||p.description||"").replace(/\s+/g," "),230));
+function masBoton(hacer){
+  const b=el("button",{type:"button",className:"boton"},"Ver más resultados");
+  b.onclick=async()=>{b.disabled=true;b.textContent="Buscando…";try{await hacer(b)}catch{b.disabled=false;b.textContent="No cargó. Reintentar"}};
+  return b;
+}
+function error(q){
+  const b=el("button",{type:"button",className:"boton"},"Reintentar"); b.onclick=pintar;
+  return [el("p",{className:"estado"},"No pude traer los resultados. Revisa tu conexión y vuelve a intentar."),el("br"),b];
+}
+
+async function buscarTodo(q,mio,main){
+  const vivo=()=>mio===vuelta,rap=el("div"),resp=el("div",{role:"status","aria-label":"Buscando respuesta"},...[96,100,72].map(w=>el("div",{className:"espera",style:`width:${w}%`}))),ofi=el("div"),tira=el("div"),lista=el("div");
+  const col=el("div",{id:"lista"},rap,resp,ofi,tira,lista),e=entender(q); main.replaceChildren(col);
+  const rapidaP=rapida(q).catch(()=>null).then(r=>{if(r&&vivo()){rap.append(r);resp.replaceChildren()}return r});
+  const wikiP=primeras(q).catch(()=>null);
+  wikiP.then(async r=>{
+    const p=r?.lista[0],bien=plano((await sinApodos(q,e)).tema||q); if(!p||!vivo()) return;
+    const nq=plano(q),nt=plano(p.title).replace(/ \(.*\)$/,"");
+    if(!(nt===bien||nt.includes(nq)||nq.includes(nt)||(nq.length>1&&nq.length<9&&plano(p.extract).slice(0,160).includes("("+nq)))) return;
+    if(p.thumbnail) (matchMedia("(max-width:1000px)").matches?x=>resp.after(x):x=>main.append(x))(el("aside",{className:"ficha"},el("img",{src:p.thumbnail.source,alt:p.title}),el("div",{},el("h2",{},p.title),p.description&&el("p",{className:"desc"},p.description),el("p",{},corta(p.extract||"",330)),el("p",{},liga(p.fullurl,"Leer en Wikipedia")))));
+    if(!e.pregunta) sitioOficial(p).then(u=>{if(u&&vivo()){ofi.append(fila(u,dominio(u),p.title,"Sitio oficial","oficial"));sinRepetir()}}).catch(()=>{});
+  });
+  /* Si el sitio oficial ya está arriba, no se repite en la lista */
+  const sinRepetir=()=>{const a=$("h2 a",ofi);if(a)lista.replaceChildren(...[...lista.children].filter(f=>!f.matches(".res")||llaveDe($("h2 a",f).href)!==llaveDe(a.href)))};
+  const datosP=datos(q).catch(()=>null);
+  Promise.all([datosP,rapidaP]).then(([x,rq])=>{if(x&&!rq&&vivo()&&$(".espera",resp))resp.replaceChildren(panelDatos(x))});
+  let d=null; try{d=await web(q)}catch{}
+  const x=await datosP,directa=await rapidaP,w=await wikiP; if(!vivo()) return;
+
+  /* La respuesta de arriba. Si hay que leer una página, los resultados no esperan */
+  const pon=(...n)=>{resp.removeAttribute("aria-label");resp.replaceChildren(...n)};
+  if(directa) pon();
+  else if(d?.answer) pon(respuesta(d,q),...(x?[panelDatos(x,false)]:[]));
+  else if(x) pon(panelDatos(x));
+  else if(e.tipo==="cantidad"||d?.libre&&esPregunta(q)) pasaje(q,d,e).catch(()=>null).then(z=>{if(vivo())pon(...(z?[panelPasaje(z)]:[]))});
+  else pon();
+  if(d?.claveFallo) rap.before(avisoClave());
+
+  let puestas=0; const res=d?.results||[],vistos=new Set(res.map(r=>enTexto(r.url)));
+  const pq=palabras(q),cerca=p=>{const t=plano(p.title+" "+(p.extract||""));return Math.max(cubre(t,pq),d?.cub?.(plano(p.title))||0)};
+  let wikis=(w?.lista||[]).filter(p=>!vistos.has(enTexto(p.fullurl))); const alCaso=wikis.filter(p=>cerca(p)>=.5);
+  if(alCaso.length||res.length>3) wikis=alCaso.sort((a,b)=>(cerca(b)>.5)-(cerca(a)>.5));
+  if(d){
+    const fotos=tiraFotos(d,q); if(fotos) tira.append(fotos);
+    const buenas=res.filter(r=>!r.faltan?.length).slice(0,8),filas=buenas.map(filaWeb),pr=preguntas(d,q);
+    const delTema=buenas.length<4?wikis.splice(0,Math.min(3,wikis.filter(p=>cerca(p)>.5).length)):[]; filas.push(...delTema.map(filaWiki));
+    filas.push(...res.filter(r=>!buenas.includes(r)).slice(0,8-buenas.length).map(filaWeb));
+    if(pr) filas.splice(Math.min(3,filas.length),0,pr);
+    if(d.libre&&!buenas.length&&!delTema.length&&filas.length) lista.append(el("p",{className:"estado aparte"},"No encontré páginas con todas tus palabras. Esto es lo más parecido:"));
+    lista.append(...filas); puestas=filas.length;
+  }else col.append(avisoWeb());
+  /* Primero la web; lo de Wikipedia completa la lista */
+  const pend=[...res.slice(8).map(r=>()=>filaWeb(r)),...wikis.map(p=>()=>filaWiki(p))]; let sig=w?.sigue;
+  if(puestas<6) lista.append(...pend.splice(0,8).map(f=>f()));
+  sinRepetir();
+  if(!lista.childElementCount) lista.append(el("p",{className:"estado"},`No encontré páginas para “${q}”. Prueba con otras palabras.`));
+  const mas=()=>{
+    if(!pend.length&&sig==null) return;
+    lista.after(masBoton(async b=>{
+      if(!pend.length){const n=await paginas(q,sig);sig=n.sigue;pend.push(...n.lista.map(p=>()=>filaWiki(p)))}
+      if(!vivo()) return; lista.append(...pend.splice(0,10).map(f=>f())); b.remove(); mas();
+    }));
+  };
+  mas();
+  if(d?.libre&&res.length) col.append(el("p",{className:"nota"},"Resultados de la web: ",liga("https://mwmbl.org","Mwmbl"),", un buscador libre."));
+}
+/* ---------- Modo IA: chat que busca en la web en cada pregunta ---------- */
+function modoIA(q,mio,main){
+  const vivo=()=>mio===vuelta,charla=el("div",{className:"charla","aria-live":"polite"});
+  const inp=el("input",{type:"text","aria-label":"Pregúntale a Tecolote",placeholder:"Pregunta lo que quieras",autocomplete:"off",maxLength:250,enterKeyHint:"send"});
+  const bot=el("button",{className:"icono ir","aria-label":"Enviar"}); bot.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+  const form=el("form",{className:"caja"},inp,bot); main.replaceChildren(charla,el("div",{className:"sigue"},form));
+  let tema="",ocupado=false,previa=null;
+  async function preguntar(p){
+    if(ocupado) return; ocupado=bot.disabled=true; $(".saludo",charla)?.remove();
+    const cuerpo=el("div",{},...[94,100,68].map(w=>el("div",{className:"espera",style:`width:${w}%`}))),turno=el("section",{className:"turno"},el("p",{className:"yo"},p),cuerpo);
+    charla.append(turno); turno.scrollIntoView({block:"start"}); parpadear();
+    /* Las preguntas que siguen llevan el tema anterior para que se entienda "¿y Messi?" */
+    const completa=tema?corta(`${p} (seguimos hablando de: ${tema})`,380):p;
+    async function contestar(){
+      const rap=await rapida(p).catch(()=>null);
+      if(rap){if(vivo())cuerpo.replaceChildren(rap);return}
+      const xP=datos(p,previa).catch(()=>null).then(x=>{if(x&&vivo()&&$(".espera",cuerpo))cuerpo.replaceChildren(panelDatos(x));return x});
+      /* Sin clave, la web solo se consulta si Wikipedia no tuvo la respuesta */
+      let d=null,z=null; const e=entender(p,previa);
+      if(!clave&&!await xP&&e.tipo==="cantidad") z=await golesDe(e).catch(()=>null);
+      if(clave||!z&&!await xP) try{d=await web(clave?completa:p,"general",previa,p)}catch{}
+      const x=await xP; if(!vivo()) return;
+      if(d?.answer){
+        const fotos=tiraFotos(d,p); cuerpo.replaceChildren(respuesta(d,p),...(fotos?[fotos]:[]),...(x?[panelDatos(x,false)]:[]));
+      }else if(x) cuerpo.replaceChildren(panelDatos(x));
+      else{
+        z=z||await pasaje(p,d,e).catch(()=>null); if(!vivo()) return;
+        if(z) cuerpo.replaceChildren(panelPasaje(z)); else{
+        const w=d?.results?.length>2?[]:(await primeras(p).catch(()=>null))?.lista.slice(0,2)||[],l=[...(d?.results||[]).slice(0,4).map(filaWeb),...w.map(filaWiki)]; if(!vivo()) return;
+        cuerpo.replaceChildren(d?el("p",{className:"estado"},l.length?"No encontré una respuesta clara, pero estas páginas hablan de eso:":"No encontré nada sobre eso. Prueba a preguntarlo de otra forma."):avisoWeb(()=>{cuerpo.replaceChildren(el("div",{className:"espera"}));contestar()}),el("br"),...l);
+        }
+      }
+      if(d?.claveFallo) cuerpo.prepend(avisoClave());
+      if(e.tema) previa=e;
+    }
+    await contestar(); tema=tema?corta(tema+"; "+p,200):p; ocupado=bot.disabled=false;
+    if(vivo()){inp.placeholder="Sigue preguntando";if(matchMedia("(hover:hover)").matches)inp.focus({preventScroll:true})}
+  }
+  form.onsubmit=e=>{e.preventDefault();const p=inp.value.trim();if(!p||ocupado)return;inp.value="";preguntar(p)};
+  if(q) return preguntar(q);
+  const saludo=el("section",{className:"saludo"}); saludo.innerHTML=BUHO;
+  saludo.append(el("h2",{},"¿Qué quieres saber?"),el("p",{},"Busco en la web y te contesto aquí mismo."),el("div",{className:"fuentes"},...["¿Cuántos goles tiene CR7?","¿Por qué el cielo es azul?","¿Cuándo fue la Revolución mexicana?"].map(t=>{const b=el("button",{type:"button",className:"boton"},t);b.onclick=()=>preguntar(t);return b})));
+  charla.append(saludo); if(matchMedia("(hover:hover)").matches) inp.focus();
+}
+function filaNoticia(x){
+  const f=filaWeb(x),u=urlSegura(x.imagen||""); if(!u) return f;
+  const i=el("img",{src:u,alt:"",loading:"lazy",referrerPolicy:"no-referrer"}); i.onerror=()=>{i.remove();f.classList.remove("conFoto")};
+  f.classList.add("conFoto"); f.append(i); return f;
+}
+/* Cuando los canales no traen nada del tema: páginas de otros sitios que juntan sus noticias */
+async function sitiosConNoticias(l){
+  const t=(await acentuar(l.join(" ")))(l.join(" ")),vistos=new Set(),r=[];
+  for(const f of [t+" noticias","noticias de "+t]) if(r.length<4) for(const x of await mwmbl(f).catch(()=>[])){
+    const h=sinMovil(dominio(x.url)); if(vistos.has(h)||/(?:^|\.)wikipedia\.org$/.test(h)||ADULTO.test(x.url+" "+x.title)||idioma(x)!=="es"||cubre(plano(x.title),l,completa)<1||!/notici|novedad|actualidad/.test(plano(x.title+" "+x.content+" "+x.url))) continue;
+    vistos.add(h); r.push(x);
+  }
+  return r;
+}
+async function buscarNoticias(q,mio,main){
+  const vivo=()=>mio===vuelta,estado=el("p",{className:"estado",role:"status"},"Buscando noticias…"),lista=el("div"),col=el("div",{id:"lista"},estado,lista); main.replaceChildren(col);
+  if(clave){
+    try{const d=await web(q,"news");if(!vivo())return;if(d.results.length){estado.remove();lista.append(...d.results.map(filaNoticia));return}}
+    catch{if(!vivo())return;col.prepend(avisoClave())}
+  }
+  const s=await sinApodos(q,entender(q)),util=t=>palabras(t).filter(x=>!/^(?:noticias?|hoy|ultimas?|ultimos?|recientes?)$/.test(x)),temas=[util(s.q),util(q)];
+  const tema=temas[0].join(" "),[deCanal,deTema]=await Promise.all([canales().catch(()=>[]),porTema(tema).catch(()=>[])]),todas=[...deCanal,...deTema].sort(recientes); if(!vivo()) return;
+  if(!todas.length){col.replaceChildren(avisoWeb(pintar,"No pude traer las noticias. Revisa tu conexión y vuelve a intentar."));return}
+  /* Primero las que lo dicen en el título; luego las que lo mencionan. Cada grupo, de la más nueva a la más vieja */
+  const minimo=temas[0].length<3?1:.67,habla=t=>temas.some(l=>l.length&&cubre(plano(t),l,completa)>=minimo);
+  const mias=temas[0].length?[...todas.filter(x=>habla(x.title)),...todas.filter(x=>!habla(x.title)&&habla(x.title+" "+x.content))]:todas;
+  const pon=(l,donde)=>{const p=[...l],mas=()=>{donde.append(...p.splice(0,15).map(filaNoticia));if(p.length)donde.append(masBoton(async b=>{b.remove();mas()}))};mas()};
+  if(mias.length) estado.remove(); else estado.textContent=`No encontré noticias recientes de “${q}”.`;
+  pon(mias,lista);
+  if(mias.length<6){
+    const ya=new Set(mias),otras=el("div"); lista.after(el("h2",{className:"subtitulo"},"Otras noticias de hoy"),otras);
+    pon((deCanal.length?deCanal:todas).filter(x=>!ya.has(x)).slice(0,15),otras);
+  }
+  col.append(el("p",{className:"nota"},`Titulares de ${EN_CASA?"El País, AS, MeriStation, DW, ":""}El Economista, la NASA, Lado B (`,liga("https://creativecommons.org/licenses/by-nc-sa/2.5/mx/","CC BY-NC-SA 2.5 MX"),") y Global Voices (",liga("https://creativecommons.org/licenses/by/3.0/deed.es","CC BY 3.0"),")."));
+  if(!mias.length&&temas[1].length){
+    lista.append(el("div",{className:"espera"})); const l=await sitiosConNoticias(temas[1]).catch(()=>[]); if(!vivo()) return;
+    lista.replaceChildren(...(l.length?[el("h2",{className:"subtitulo"},"Sitios con noticias del tema"),...l.slice(0,6).map(filaWeb)]:[]));
+  }
+}
+const licenciaDe=x=>x.license==="pdm"?"Dominio público":x.license==="cc0"?"CC0":x.license?`CC ${x.license.toUpperCase()} ${x.license_version||""}`.trim():"";
+async function buscarImagenes(q,mio,main){
+  const estado=el("p",{className:"estado",role:"status"},"Buscando imágenes…"),gal=el("div",{className:"galeria"}); main.replaceChildren(estado,gal);
+  const trae=async n=>{
+    const d=await json("https://api.openverse.org/v1/images/",{q,page:n,page_size:20}); if(mio!==vuelta) return;
+    gal.append(...d.results.map(x=>{
+      const img=el("img",{src:urlSegura(x.thumbnail)||"",alt:x.title||q,loading:"lazy"}),a=liga(x.foreign_landing_url,img);
+      img.onerror=()=>a.remove(); a.append(el("span",{},x.title||"Sin título"),el("span",{className:"autor"},[x.creator,licenciaDe(x)].filter(Boolean).join(" · "))); return a;
+    }));
+    if(n<d.page_count&&n<10) gal.after(masBoton(async b=>{await trae(n+1);b.remove()}));
+    return d.results.length;
+  };
+  try{
+    const n=await trae(1); if(mio!==vuelta) return;
+    n?estado.remove():estado.textContent=`No encontré imágenes de “${q}”. Prueba con otras palabras.`;
+  }catch{if(mio===vuelta)main.replaceChildren(...error(q))}
+}
+function pintar(){
+  const p=new URLSearchParams(location.hash.slice(1).replace(/\+/g,"%2B")),q=(p.get("q")||"").trim(),t=["img","news","ia"].includes(p.get("t"))?p.get("t"):"todo",mio=++vuelta;
+  actual={q,t}; const casa=!q&&t!=="ia";
+  document.body.classList.toggle("en-portada",casa); $("#portada").hidden=!casa; $("#resultados").hidden=casa;
+  $$(".buscador input").forEach(i=>i.value=q); document.title=casa?"Tecolote":(q||"Modo IA")+" - Tecolote";
+  if(casa){if(matchMedia("(hover:hover)").matches)$("#portada input").focus();return}
+  $$(".pestanas a").forEach(a=>{a.href=direccion(q,a.dataset.t);a.dataset.t===t?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+  const main=$("#lugar"); main.className={img:"imagenes",ia:"ia"}[t]||""; scrollTo(0,0);
+  ({img:buscarImagenes,news:buscarNoticias,ia:modoIA}[t]||buscarTodo)(q,mio,main);
+}
+$("#modo-ia").onclick=()=>navegar($("#portada input").value.trim(),"ia");
+$("#sorpresa").onclick=async e=>{
+  const b=e.currentTarget; b.disabled=true; parpadear();
+  try{const d=await wiki({action:"query",list:"random",rnnamespace:0,rnlimit:1});navegar(d.query.random[0].title,"todo")}
+  catch{b.textContent="Sin conexión, reintenta"}
+  b.disabled=false;
+};
+addEventListener("hashchange",pintar); pintar();
+</script>
+</body>
+</html>
